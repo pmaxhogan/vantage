@@ -19,6 +19,9 @@ load_build_env
 set +e
 
 : "${DL_SOURCES:=apkmirror apkpure apkcombo aptoide}"
+# The src_* resolvers read CONTAINER (set by download-apk.sh's main, which a
+# sourced run never calls); unset it kills the probe under `set -u`.
+CONTAINER=apk
 
 # (package, version, arch) triples to probe - the versions the build targets today.
 PROBES=(

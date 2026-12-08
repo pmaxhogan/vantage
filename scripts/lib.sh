@@ -244,6 +244,21 @@ resolve_target_version() {
     | grep -viE 'ripped' | sort -V | tail -1
 }
 
+# True when <ver> is one of the versions the bundle lists for <pkg>, whatever its
+# patch count (`morphe-cli list-versions`, same line format as above). For a build
+# that turns off morphe-cli's own version check: resolve_target_version hands a
+# pin back unchecked, so this is what keeps a typo'd or stale pin from being
+# patched as if it were supported.
+# Usage: bundle_lists_version <cli_jar> <mpp> <package> <version>
+bundle_lists_version() {
+  local jar="$1" mpp="$2" pkg="$3" ver="$4" out
+  out="$(java -jar "$jar" list-versions --patches="$mpp" -f "$pkg" 2>/dev/null \
+    | sed 's/\x1b\[[0-9;]*m//g')" || return 1
+  grep -E '\([0-9]+ patches\)' <<<"$out" \
+    | sed -E 's/^[[:space:]]+//; s/[[:space:]]*\([0-9]+ patches\).*$//; s/[[:space:]]*\[versionCodes:[^]]*\]//' \
+    | grep -Fxq -- "$ver"
+}
+
 # ---- Reseam CLI (anddea 5.0.0+ bundles) -----------------------------------
 # The engine version a .reseam bundle was built for, from its manifest.
 reseam_bundle_engine() { # <bundle.reseam>

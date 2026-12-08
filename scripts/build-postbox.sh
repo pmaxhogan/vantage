@@ -162,6 +162,11 @@ setup_morphe_cli "$TOOLS" "$last_cli" "$PIKO_MPP"
 IG_VER="$(resolve_target_version "$CLI_JAR" "$PIKO_MPP" "$IG_PACKAGE" "${IG_VERSION_PIN:-}")"
 [ -n "$IG_VER" ] || die "could not resolve an Instagram target version"
 log "target Instagram version: $IG_VER"
+# The patch pass below turns off morphe-cli's version check (--force-version), so
+# nothing downstream would notice a version piko does not support. A pin is the
+# only way to get one here; refuse it.
+bundle_lists_version "$CLI_JAR" "$PIKO_MPP" "$IG_PACKAGE" "$IG_VER" \
+  || die "Instagram $IG_VER is not a version piko $PIKO_VERSION lists for $IG_PACKAGE (check IG_VERSION_PIN) - refusing to patch it"
 
 # ---- keystore preflight ---------------------------------------------------
 "$VANTAGE_ROOT/scripts/assert.sh" keystore-preflight "$KEYSTORE"
@@ -199,8 +204,8 @@ log "=== Postbox (Instagram $IG_VER, package $POSTBOX_PACKAGE) ==="
 # flag every patch is skipped as incompatible and the output is stock Instagram.
 # The flag drops the cli's version check only. What still holds, and why this is
 # no looser than every Postbox release built on morphe-cli 1.x (which never
-# looked at the version code): the version NAME is the one piko lists
-# (resolve_target_version) and verify_apkm above refused anything that is not
+# looked at the version code): the version NAME is one piko lists
+# (bundle_lists_version above) and verify_apkm above refused anything that is not
 # that package, that version and Instagram's signing cert; a patch for another
 # package is still skipped; and assert.sh below fails the build unless every
 # non-negotiable patch applied with zero failures. A variant the patches do not

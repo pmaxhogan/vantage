@@ -39,7 +39,10 @@
     "Force original audio",
     "Settings menu filter",
     "Spoof video streams",
-    "Third-party lyrics"
+    "Third-party lyrics",
+    "Keep playback on activity destroy",
+    "Play videos Music marks unavailable",
+    "Seek buttons for long tracks"
   ],
   "disable": [
     "Spoof Wi-Fi connection",
@@ -75,6 +78,9 @@
     "Settings for YouTube Music": {
       "insertPosition": "pref_key_parent_tools",
       "rvxSettingsLabel": "Vantage"
+    },
+    "Seek buttons for long tracks": {
+      "minimumMinutes": 20
     }
   }
 }

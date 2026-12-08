@@ -1,18 +1,17 @@
-# Names "Play videos Music marks unavailable" (vantage-patches) looks up by
-# reflection at runtime inside anddea's Spoof video streams extension. A rename
-# upstream would not fail the patch step - the app would just quietly go back
-# to "This video is not available" - so the build checks the dex for each one.
-Lapp/morphe/extension/shared/spoof/SpoofVideoStreamsPatch;
-Lapp/morphe/extension/shared/spoof/requests/StreamOrDetailsDataRequest;
-Lapp/morphe/extension/music/patches/spoof/SpoofVideoStreamsPatch;
-Lapp/morphe/extension/music/settings/Settings;
+# Strings the Vantage Music build's dex must contain.
+#
+# The three Vantage-only Music patches live in the anddea fork's bundle and their
+# extension classes call anddea's spoof code directly, so an upstream rename
+# there breaks the fork's build, not this one. What is left to check here:
+# - the Vantage extension classes are in the APK at all (the hooks call them)
+# - the protobuf names "Play videos Music marks unavailable" still looks up by
+#   reflection on YouTube Music's own classes at runtime. A rename would not
+#   fail the patch step - the app would quietly go back to "This video is not
+#   available".
+Lapp/vantage/extension/music/KeepPlayback;
+Lapp/vantage/extension/music/LongTrackSeekButtons;
 Lapp/vantage/extension/music/UnplayableOverride;
-getStreamingData
-isSpoofingEnabled
-getStreamRequestForVideoId
-fetchRequestForDownload
-getAvailableClients
-getStreamDetails
-SPOOF_VIDEO_STREAMS_CLIENT_TYPE
-streamingData
+toByteArray
 getGeneratedRegistry
+parseFrom
+ExtensionRegistryLite

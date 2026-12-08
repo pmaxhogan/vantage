@@ -4,6 +4,11 @@ name: Probe download sources
 # from a GitHub runner IP. Doesn't patch, release, or touch the cache.
 on:
   workflow_dispatch:
+    inputs:
+      curl_cffi_version:
+        description: "curl_cffi version to probe with (empty = the requirements.txt pin)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -22,10 +27,17 @@ jobs:
       # Check whether curl_cffi (Chrome TLS impersonation) gets past Cloudflare
       # from a GitHub runner IP. Downloads to /tmp, so the cache is untouched.
       - name: Probe curl_cffi (APKMirror + APKPure) from datacenter IP
+        env:
+          CURL_CFFI_VERSION: ${{ inputs.curl_cffi_version }}
         run: |
           python3 -m pip install --quiet --user -r requirements.txt \
             || python3 -m pip install --quiet --break-system-packages -r requirements.txt \
             || python3 -m pip install --quiet -r requirements.txt
+          # Optional override, to tell a curl_cffi regression from an IP block.
+          if [ -n "$CURL_CFFI_VERSION" ]; then
+            python3 -m pip install --quiet --user "curl_cffi==$CURL_CFFI_VERSION" \
+              || python3 -m pip install --quiet --break-system-packages "curl_cffi==$CURL_CFFI_VERSION"
+          fi
           python3 -c "import curl_cffi; print('curl_cffi', curl_cffi.__version__)"
           for src in apkmirror apkpure; do
             echo "=== $src YouTube 20.51.39 ==="

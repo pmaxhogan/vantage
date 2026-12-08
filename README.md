@@ -392,7 +392,7 @@ a patch that piko turns on by default later cannot sneak in. The enabled set is
 piko's `Add settings`, `Clone` (package `app.vantage.postbox`, label `Postbox`),
 `Customize navigation bar`, `Disable explore`, `Disable Reels scrolling`,
 `Hide suggested content`, `Disable discover people`, `Disable swipe to create`,
-`Sanitize share links` and `Change version code` (so a store can never offer the
+`Sanitize share links` and `Disable Play Store updates` (so a store can never offer the
 clone an update), plus the six Postbox-only patches that live in the
 fork (all default off in the bundle, so a plain piko user never gets them):
 
@@ -828,5 +828,8 @@ bash scripts/build.sh --force                 # build + stage in build/release
   outage or API change stops Postbox on the first build of a new Instagram version;
   builds of a version already in `stock-cache` are unaffected. APKPure serves one
   variant per version (xxxhdpi, with native libraries in the base, for
-  447.0.0.55.81), whose version code differs from the one piko lists; the patches
-  apply to it all the same. Its pinned signing certs rotate like X's.
+  447.0.0.55.81), whose version code differs from the one piko lists. morphe-cli
+  2.x would skip every patch over that, so the Postbox build tells it not to check
+  the version (`--force`): the version name, package and Instagram signing cert
+  are still checked before patching, and the build fails unless every required
+  patch applied. Its pinned signing certs rotate like X's.

@@ -48,7 +48,7 @@ keystore_preflight() {
 
 # ================================ variant ==================================
 assert_variant() {
-  local NAME="" RESULT="" LOG="" APK="" PKG="" LABEL="" NONNEG="" INERT="" FORBIDDEN="" COUNT="" SETTINGS="" MINMB="40" DEXSTRINGS="" WARNOK=""
+  local NAME="" RESULT="" LOG="" APK="" PKG="" LABEL="" NONNEG="" INERT="" FORBIDDEN="" COUNT="" SETTINGS="" MINMB="40" DEXSTRINGS="" WARNOK="" VERCODE=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --variant) NAME="$2"; shift 2;;
@@ -57,6 +57,7 @@ assert_variant() {
       --apk) APK="$2"; shift 2;;
       --package) PKG="$2"; shift 2;;
       --label) LABEL="$2"; shift 2;;
+      --version-code) VERCODE="$2"; shift 2;;
       --nonneg) NONNEG="$2"; shift 2;;
       --inert) INERT="$2"; shift 2;;
       --forbidden) FORBIDDEN="$2"; shift 2;;
@@ -184,9 +185,16 @@ assert_variant() {
   local aapt; aapt="$(find_sdk_tool aapt || find_sdk_tool aapt.exe || true)"
   if [ -z "$aapt" ]; then
     warn "[$NAME] aapt not found - SKIPPING package/label check"
+    # A pinned version code is what keeps an update installable (see below), so
+    # it is never skipped quietly.
+    if [ -n "$VERCODE" ]; then warn "[$NAME] aapt not found - cannot check the version code"; fail=1; fi
   else
-    local badging pkg_got label_got
-    badging="$("$aapt" dump badging "$APK" 2>/dev/null)"
+    local badging pkg_got label_got vercode_got
+    # aapt can abort partway through an APK it dislikes (seen on macOS with X).
+    # Without the guard, set -e would end the script here with no message; the
+    # checks below fail by name on whatever line is missing from the output.
+    badging="$("$aapt" dump badging "$APK" 2>/dev/null)" \
+      || warn "[$NAME] aapt exited non-zero on $(basename "$APK") - checking the output it did print"
     pkg_got="$(grep -oE "^package: name='[^']*'" <<<"$badging" | sed -E "s/.*name='([^']*)'.*/\1/")"
     label_got="$(grep -oE "^application-label:'[^']*'" <<<"$badging" | sed -E "s/.*:'([^']*)'.*/\1/")"
     [ "$pkg_got" = "$PKG" ] && log "[$NAME] package '$pkg_got' OK" \
@@ -199,6 +207,17 @@ assert_variant() {
         || { warn "[$NAME] label mismatch expected='$LABEL' got='$label_got'"; fail=1; }
     else
       log "[$NAME] label '$label_got' (not pinned)"
+    fi
+    # Version code, when pinned (--version-code). X and Postbox are built with the
+    # version code raised to the maximum (piko's "Disable Play Store updates",
+    # formerly "Change version code"), and every copy already on a phone carries
+    # it. A build where that patch did not take keeps the stock, lower code:
+    # Android then refuses it as a downgrade, so neither Obtainium nor
+    # `adb install -r` can update the app without an uninstall that logs it out.
+    if [ -n "$VERCODE" ]; then
+      vercode_got="$(grep -oE "^package: name='[^']*' versionCode='[^']*'" <<<"$badging" | sed -E "s/.*versionCode='([^']*)'.*/\1/")"
+      [ "$vercode_got" = "$VERCODE" ] && log "[$NAME] version code $vercode_got OK" \
+        || { warn "[$NAME] version code mismatch expected=$VERCODE got='$vercode_got' (an update would be refused as a downgrade)"; fail=1; }
     fi
   fi
 

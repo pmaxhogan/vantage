@@ -41,6 +41,10 @@ on:
         description: "Force a build even if the piko version is unchanged"
         type: boolean
         default: false
+      piko_tag:
+        description: "Test one exact piko fork release (a prerelease too), e.g. v3.12.0-vantage.4. Builds, asserts and uploads the APKs as a run artifact; never releases."
+        type: string
+        default: ""
 
 concurrency:
   group: vantage-build-postbox
@@ -87,14 +91,32 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           FORCE_INPUT: ${{ github.event.inputs.force }}
+          PIKO_TAG: ${{ github.event.inputs.piko_tag }}
         run: |
           set -euo pipefail
-          FORCE=""
+          FORCE=""; RELEASE="--release"
           if [ "$EVENT_NAME" = "push" ] || [ "$EVENT_NAME" = "repository_dispatch" ] \
              || [ "$FORCE_INPUT" = "true" ]; then
             FORCE="--force"
           fi
-          bash scripts/build-postbox.sh $FORCE --release
+          # A pinned piko tag is a trial of a bundle that is not promoted yet:
+          # always build, never release (the APK goes up as a run artifact below).
+          if [ -n "$PIKO_TAG" ]; then FORCE="--force"; RELEASE=""; fi
+          bash scripts/build-postbox.sh $FORCE $RELEASE
+
+      - name: Upload the APK (piko_tag trial runs)
+        if: github.event.inputs.piko_tag != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: vantage-postbox-apk
+          path: |
+            build/release-postbox/*.apk
+            build/release-postbox/*.json
+            build/out/postbox-*.log
+            build/out/postbox-result.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
 
       - name: Upload build logs on failure
         if: failure()

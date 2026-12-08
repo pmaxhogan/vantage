@@ -20,7 +20,7 @@
       "Change app icon": {
         "enabled": true
       },
-      "Change version code": {
+      "Disable Play Store updates": {
         "enabled": true
       },
       "Clear tracking params": {

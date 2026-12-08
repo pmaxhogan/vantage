@@ -1,8 +1,8 @@
 [
   {
     "meta": {
-      "created_at": "2026-10-11T00:00:00Z",
-      "source": "patches-3.10.0-vantage.2.mpp"
+      "created_at": "2026-12-08T00:00:00Z",
+      "source": "patches-3.12.0-vantage.3.mpp"
     },
     "patches": {
       "Add ability to copy media link": {
@@ -10,9 +10,6 @@
       },
       "Add settings": {
         "enabled": true
-      },
-      "Allow user network certificate": {
-        "enabled": false
       },
       "Block redirecting to X Lite": {
         "enabled": false
@@ -28,9 +25,6 @@
       },
       "Change like animation": {
         "enabled": false
-      },
-      "Change version code": {
-        "enabled": true
       },
       "Clear tracking params": {
         "enabled": false
@@ -114,9 +108,6 @@
       "Disable ads": {
         "enabled": false
       },
-      "Disable analytics": {
-        "enabled": false
-      },
       "Disable auto timeline scroll on launch": {
         "enabled": false
       },
@@ -124,6 +115,9 @@
         "enabled": false
       },
       "Disable comments": {
+        "enabled": false
+      },
+      "Disable disappearing messages swipe": {
         "enabled": false
       },
       "Disable discover people": {
@@ -137,6 +131,9 @@
       },
       "Disable highlights": {
         "enabled": false
+      },
+      "Disable Play Store updates": {
+        "enabled": true
       },
       "Disable Reels scrolling": {
         "enabled": true
@@ -152,6 +149,9 @@
       },
       "Disable swipe to create": {
         "enabled": true
+      },
+      "Disable swipe-up quick reactions": {
+        "enabled": false
       },
       "Disable typing status": {
         "enabled": false
@@ -192,6 +192,9 @@
       "Filter stories": {
         "enabled": false
       },
+      "Fix 20 photos support": {
+        "enabled": false
+      },
       "Focus Lock": {
         "enabled": false
       },
@@ -202,6 +205,9 @@
         "enabled": false
       },
       "Handle custom twitter links": {
+        "enabled": false
+      },
+      "Hidden chats": {
         "enabled": false
       },
       "Hide badges from navigation bar icons": {
@@ -225,6 +231,9 @@
       "Hide FAB Menu Buttons": {
         "enabled": false
       },
+      "Hide feed posts": {
+        "enabled": false
+      },
       "Hide followed by context": {
         "enabled": false
       },
@@ -234,7 +243,13 @@
       "Hide hidden replies": {
         "enabled": false
       },
+      "Hide hidden requests": {
+        "enabled": false
+      },
       "Hide immersive player": {
+        "enabled": false
+      },
+      "Hide like buttons": {
         "enabled": false
       },
       "Hide Live Threads": {
@@ -258,6 +273,9 @@
       "Hide Recommended Users": {
         "enabled": false
       },
+      "Hide Reels comment bar": {
+        "enabled": false
+      },
       "Hide Reels follow button": {
         "enabled": false
       },
@@ -271,6 +289,9 @@
         "enabled": false
       },
       "Hide stories tray": {
+        "enabled": false
+      },
+      "Hide story follow button": {
         "enabled": false
       },
       "Hide suggested content": {
@@ -306,6 +327,9 @@
       "Make ephemeral media permanent": {
         "enabled": false
       },
+      "Mark as read after reply": {
+        "enabled": false
+      },
       "Mark chat as read manually": {
         "enabled": false
       },
@@ -327,10 +351,172 @@
       "Native translator": {
         "enabled": false
       },
+      "NewX: Browse tweet object": {
+        "enabled": false
+      },
+      "NewX: Client-side bookmark folders": {
+        "enabled": false
+      },
+      "NewX: Clone": {
+        "enabled": false
+      },
+      "NewX: Crash logs": {
+        "enabled": false
+      },
+      "NewX: Custom font": {
+        "enabled": false
+      },
+      "NewX: Custom sharing domain": {
+        "enabled": false
+      },
+      "NewX: Customize drawer items": {
+        "enabled": false
+      },
+      "NewX: Customize inline actions": {
+        "enabled": false
+      },
+      "NewX: Customize media menu items": {
+        "enabled": false
+      },
+      "NewX: Customize navigation bar": {
+        "enabled": false
+      },
+      "NewX: Customize post menu items": {
+        "enabled": false
+      },
+      "NewX: Customize profile tabs": {
+        "enabled": false
+      },
+      "NewX: Customize timeline tabs": {
+        "enabled": false
+      },
+      "NewX: Disable automatic timeline refresh": {
+        "enabled": false
+      },
+      "NewX: Disable blur effects": {
+        "enabled": false
+      },
+      "NewX: Disable video player scrolling": {
+        "enabled": false
+      },
+      "NewX: Enable quality-of-life feature flags": {
+        "enabled": false
+      },
+      "NewX: Feature switch overrides": {
+        "enabled": false
+      },
+      "NewX: Filter For You by topic": {
+        "enabled": false
+      },
+      "NewX: Filter posts by keyword": {
+        "enabled": false
+      },
+      "NewX: Gallery profile Photos tab": {
+        "enabled": false
+      },
+      "NewX: Hide AI-generated posts": {
+        "enabled": false
+      },
+      "NewX: Hide compose button": {
+        "enabled": false
+      },
+      "NewX: Hide Discover more": {
+        "enabled": false
+      },
+      "NewX: Hide new posts pill": {
+        "enabled": false
+      },
+      "NewX: Hide post author actions": {
+        "enabled": false
+      },
+      "NewX: Hide post dividers": {
+        "enabled": false
+      },
+      "NewX: Hide post reply bar": {
+        "enabled": false
+      },
+      "NewX: Hide posts by verified account type": {
+        "enabled": false
+      },
+      "NewX: Hide premium upsell": {
+        "enabled": false
+      },
+      "NewX: Hide Spaces bar": {
+        "enabled": false
+      },
+      "NewX: Hide timeline tabs bar": {
+        "enabled": false
+      },
+      "NewX: Hide Videos for you": {
+        "enabled": false
+      },
+      "NewX: Hide who to follow": {
+        "enabled": false
+      },
+      "NewX: Inline download button": {
+        "enabled": false
+      },
+      "NewX: Open canonical URLs": {
+        "enabled": false
+      },
+      "NewX: Permanent share links": {
+        "enabled": false
+      },
+      "NewX: Redirect downloads to chosen folder": {
+        "enabled": false
+      },
+      "NewX: Remove ads": {
+        "enabled": false
+      },
+      "NewX: Remove share tracking parameters": {
+        "enabled": false
+      },
+      "NewX: Restore pinned home tab": {
+        "enabled": false
+      },
+      "NewX: Restore timeline position": {
+        "enabled": false
+      },
+      "NewX: Restore Twitter branding": {
+        "enabled": false
+      },
+      "NewX: Server error logging": {
+        "enabled": false
+      },
+      "NewX: Set default media tab": {
+        "enabled": false
+      },
+      "NewX: Set default profile post sorting": {
+        "enabled": false
+      },
+      "NewX: Set default reply sorting": {
+        "enabled": false
+      },
+      "NewX: Show poll results": {
+        "enabled": false
+      },
+      "NewX: Show sensitive media": {
+        "enabled": false
+      },
+      "NewX: Theme": {
+        "enabled": false
+      },
+      "NewX: Translator": {
+        "enabled": false
+      },
+      "NewX: Unlock color customization": {
+        "enabled": false
+      },
+      "NewX: Unlock downloads": {
+        "enabled": false
+      },
       "No shortened URL": {
         "enabled": false
       },
       "Open links externally": {
+        "enabled": false
+      },
+      "Pause Reels watch history": {
         "enabled": false
       },
       "Pause search suggestions": {
@@ -378,6 +564,9 @@
       "Restore legacy follower lists": {
         "enabled": false
       },
+      "Resume Reels after scrolling": {
+        "enabled": false
+      },
       "Round off numbers": {
         "enabled": false
       },
@@ -396,6 +585,9 @@
       "Selectable Text": {
         "enabled": false
       },
+      "Send keyboard GIFs": {
+        "enabled": false
+      },
       "Share Tweet as Image": {
         "enabled": false
       },
@@ -411,6 +603,9 @@
       "Show sensitive media": {
         "enabled": false
       },
+      "Spoof client version": {
+        "enabled": false
+      },
       "Support external downloader": {
         "enabled": false
       },
@@ -418,12 +613,6 @@
         "enabled": false
       },
       "Unlock developer options": {
-        "enabled": false
-      },
-      "Unlock employee options": {
-        "enabled": false
-      },
-      "Unlock Plus benefits": {
         "enabled": false
       },
       "View DMs anonymously": {

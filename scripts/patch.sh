@@ -16,11 +16,16 @@
 #   patch.sh --jar <cli.jar> --patches <bundle.mpp> --options <options.json> \
 #            --keystore <ks> --apk <stock.apk> --out <out.apk> \
 #            --result <result.json> --log <patch.log> --tmp <shortdir> [--exclusive]
+#            [--force-version]
+#
+# --force-version passes morphe-cli's --force, which drops its check of the APK's
+# version name and version code against the bundle's list (a patch for another
+# package is still skipped). Only build-postbox.sh uses it; the reason is there.
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 load_build_env
 
-JAR="" OPTIONS="" KEYSTORE="" APK="" OUT="" RESULT="" LOG="" TMP="" EXCLUSIVE=""
+JAR="" OPTIONS="" KEYSTORE="" APK="" OUT="" RESULT="" LOG="" TMP="" EXCLUSIVE="" FORCEVER=""
 PATCHES=()
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -34,6 +39,7 @@ while [ $# -gt 0 ]; do
     --log) LOG="$2"; shift 2;;
     --tmp) TMP="$2"; shift 2;;
     --exclusive) EXCLUSIVE="--exclusive"; shift;;
+    --force-version) FORCEVER="--force"; shift;;
     *) die "unknown arg: $1";;
   esac
 done
@@ -57,7 +63,7 @@ names=""
 for p in "${PATCHES[@]}"; do PATCH_ARGS+=(--patches="$p"); names="$names $(basename "$p")"; done
 
 log "Patching $(basename "$APK") -> $(basename "$OUT")"
-log "  patches=${names# } options=$(basename "$OPTIONS") ${EXCLUSIVE:+exclusive}"
+log "  patches=${names# } options=$(basename "$OPTIONS") ${EXCLUSIVE:+exclusive} ${FORCEVER:+force-version}"
 
 # Run. Tee full CLI output to the log (assert.sh greps it). set -o pipefail
 # makes the tee preserve morphe-cli's exit code.
@@ -70,6 +76,7 @@ java -jar "$JAR" patch \
   "${PATCH_ARGS[@]}" \
   --options-file="$RUNTIME_OPTIONS" \
   $EXCLUSIVE \
+  $FORCEVER \
   --keystore="$KEYSTORE" \
   --keystore-entry-alias="$KS_ALIAS" \
   --keystore-password="$VANTAGE_KEYSTORE_PASS" \

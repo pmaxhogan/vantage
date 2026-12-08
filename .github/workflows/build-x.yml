@@ -16,6 +16,10 @@ on:
         description: "Force a build even if piko/x-shim versions are unchanged"
         type: boolean
         default: false
+      piko_tag:
+        description: "Test one exact piko fork release (a prerelease too), e.g. v3.12.0-vantage.4. Builds, asserts and uploads the APKs as a run artifact; never releases."
+        type: string
+        default: ""
 
 concurrency:
   group: vantage-build-x
@@ -59,11 +63,31 @@ jobs:
           python3 -c "import curl_cffi; print('curl_cffi', curl_cffi.__version__)"
 
       - name: Build Vantage X (resolve, skip-if-unchanged, patch, assert, release)
+        env:
+          FORCE_INPUT: ${{ github.event.inputs.force }}
+          PIKO_TAG: ${{ github.event.inputs.piko_tag }}
         run: |
           set -euo pipefail
-          FORCE=""
-          if [ "${{ github.event.inputs.force }}" = "true" ]; then FORCE="--force"; fi
-          bash scripts/build-x.sh $FORCE --release
+          FORCE=""; RELEASE="--release"
+          if [ "$FORCE_INPUT" = "true" ]; then FORCE="--force"; fi
+          # A pinned piko tag is a trial of a bundle that is not promoted yet:
+          # always build, never release (the APKs go up as a run artifact below).
+          if [ -n "$PIKO_TAG" ]; then FORCE="--force"; RELEASE=""; fi
+          bash scripts/build-x.sh $FORCE $RELEASE
+
+      - name: Upload the APKs (piko_tag trial runs)
+        if: github.event.inputs.piko_tag != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: vantage-x-apks
+          path: |
+            build/release-x/*.apk
+            build/release-x/*.json
+            build/out/x-*.log
+            build/out/x-*result*.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
 
       - name: Upload build logs on failure
         if: failure()

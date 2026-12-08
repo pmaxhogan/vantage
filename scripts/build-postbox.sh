@@ -102,7 +102,14 @@ resolve_signing_keystore "$KEYSTORE"
 
 # ---- resolve piko (floats to latest release) ------------------------------
 : "${PIKO_REPO:?PIKO_REPO must be set}"; : "${IG_PACKAGE:?}"; : "${POSTBOX_PACKAGE:?}"; : "${POSTBOX_LABEL:?}"
-if [ "${PIKO_CHANNEL:-release}" = "release" ]; then
+# PIKO_TAG names one exact fork release, a prerelease included. It is how a
+# staged bundle is tried before it is promoted (the workflow's piko_tag input,
+# which never publishes); a normal run leaves it empty and floats.
+if [ -n "${PIKO_TAG:-}" ]; then
+  log "Resolving piko release $PIKO_TAG from $PIKO_REPO (PIKO_TAG) ..."
+  piko_json="$(gh api "repos/$PIKO_REPO/releases/tags/$PIKO_TAG")" \
+    || die "no release tagged $PIKO_TAG on $PIKO_REPO"
+elif [ "${PIKO_CHANNEL:-release}" = "release" ]; then
   log "Resolving piko latest release from $PIKO_REPO ..."
   piko_json="$(gh api "repos/$PIKO_REPO/releases/latest")"
 else
@@ -184,9 +191,23 @@ OUTAPK="postbox-${IG_VER}.apk"
 RESULT="$OUT/postbox-result.json"; LOGF="$OUT/postbox-patch.log"; TMP="$TMPROOT/postbox"
 rm -rf "$TMP"; mkdir -p "$TMP"
 log "=== Postbox (Instagram $IG_VER, package $POSTBOX_PACKAGE) ==="
+# --force-version: morphe-cli 2.x applies a patch only when the APK's version
+# name AND version code are both in the bundle's list. piko lists one version
+# code per Instagram version (386214534 for 456.0.0.53.78), which is one device
+# variant of that release; the sources this build may download from carry other
+# variants of the same release (APKPure: 386214533/562/573/574), so without the
+# flag every patch is skipped as incompatible and the output is stock Instagram.
+# The flag drops the cli's version check only. What still holds, and why this is
+# no looser than every Postbox release built on morphe-cli 1.x (which never
+# looked at the version code): the version NAME is the one piko lists
+# (resolve_target_version) and verify_apkm above refused anything that is not
+# that package, that version and Instagram's signing cert; a patch for another
+# package is still skipped; and assert.sh below fails the build unless every
+# non-negotiable patch applied with zero failures. A variant the patches do not
+# fit therefore fails the build, it does not ship.
 "$VANTAGE_ROOT/scripts/patch.sh" \
   --jar "$CLI_JAR" --patches "$PIKO_MPP" \
-  --options "$OPTS" --exclusive \
+  --options "$OPTS" --exclusive --force-version \
   --keystore "$KEYSTORE" --apk "$STOCK_APKM" --out "$OUT/$OUTAPK" \
   --result "$RESULT" --log "$LOGF" --tmp "$TMP"
 
@@ -196,6 +217,7 @@ log "=== Postbox (Instagram $IG_VER, package $POSTBOX_PACKAGE) ==="
 # arm64): a truncated or stripped APK trips it, a normal version bump does not.
 "$VANTAGE_ROOT/scripts/assert.sh" variant --variant postbox --result "$RESULT" --log "$LOGF" \
   --apk "$OUT/$OUTAPK" --package "$POSTBOX_PACKAGE" --label "$POSTBOX_LABEL" \
+  --version-code "$MAX_VERSION_CODE" \
   --nonneg "$A/postbox-nonnegotiable.txt" --inert "$A/postbox-inert-allowlist.txt" \
   --forbidden "$A/postbox-forbidden.txt" --min-size-mb "100"
 

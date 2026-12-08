@@ -81,9 +81,13 @@ Prove it fired, do not infer it:
   CI gets apkeep from the pinned `APKEEP_URL`/`APKEEP_SHA256` in `config/build.env`.
 - The XAPK is not the variant piko lists: APKPure's 447.0.0.55.81 is versionCode
   385411988 (arm64-v8a, libraries in the base, one `config.xxxhdpi` split), piko's
-  `Constants.kt` names 385311895. morphe-cli 1.18.1 does not check the version code
-  and all 15 patches apply. If a later cli starts enforcing it, that is where a
-  "not compatible" error comes from; do not reach for `--force` without reading why.
+  `Constants.kt` names 385311895; for 456.0.0.53.78 APKPure has 386214533/562/573/574
+  and piko names 386214534. morphe-cli 1.x did not check the version code. 2.x does
+  (patcher `Compatibility.kt`: version name AND version code must both be listed),
+  and skips every patch, so `build-postbox.sh` passes `--force-version` (morphe-cli
+  `--force`) for the Postbox patch pass only; the comment at that call says what
+  still guards the build. X never needs it (piko lists no version codes for X) and
+  must not get it. piko 3.12+ needs patcher 2.x, so a 1.x cli pin is not a way back.
 - `build-postbox.sh` runs `verify_apkm` on whatever came back, because
   `download-apk.sh` trusts a cache hit: every split must be signed by one of the two
   Instagram certs in `config/expected-signatures.txt` and the base must report the
@@ -104,7 +108,7 @@ Prove it fired, do not infer it:
 - Enabled set: `Add settings`, `Clone` (`packageName` `app.vantage.postbox`, `appName`
   `Postbox`), `Customize navigation bar`, `Disable explore`, `Disable Reels scrolling`,
   `Hide suggested content`, `Disable discover people`, `Disable swipe to create`,
-  `Sanitize share links`, `Change version code`, and the six fork-only `Postbox settings lock`, `Postbox
+  `Sanitize share links`, `Disable Play Store updates`, and the six fork-only `Postbox settings lock`, `Postbox
   shortcut lock`, `Postbox link router`, `Postbox network block`, `Postbox profile grid`,
   `Postbox surface lock`. `postbox-nonnegotiable.txt` lists exactly these sixteen.
 - A fork patch that is not in the options file is skipped silently: `--exclusive` leaves
@@ -123,7 +127,8 @@ Prove it fired, do not infer it:
   `build-postbox.sh` refuses to build when ANY enabled patch has an option whose key
   matches `test|debug|trace` and is truthy; a patch entry with no `enabled` key counts
   as enabled. Never work around that to ship a trace build as a release.
-- `Change version code` is enabled, as the spec says (section 3), so a store can never
+- `Disable Play Store updates` (piko's name since 3.12 for what the spec, section 3, calls
+  `Change version code`) is enabled, so a store can never
   offer the clone an update. It is compatible with both X and Instagram
   (`compatibleWith(COMPATIBILITY_X, COMPATIBILITY_INSTAGRAM)` in piko's
   `ChangeVersionCodePatch.kt`). Trap when checking that kind of thing with

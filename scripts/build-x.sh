@@ -50,7 +50,14 @@ resolve_signing_keystore "$KEYSTORE"
 
 # ---- resolve piko (floats to latest release) ------------------------------
 : "${PIKO_REPO:?PIKO_REPO must be set}"; : "${X_PACKAGE:?}"
-if [ "${PIKO_CHANNEL:-release}" = "release" ]; then
+# PIKO_TAG names one exact fork release, a prerelease included. It is how a
+# staged bundle is tried before it is promoted (the workflow's piko_tag input,
+# which never publishes); a normal run leaves it empty and floats.
+if [ -n "${PIKO_TAG:-}" ]; then
+  log "Resolving piko release $PIKO_TAG from $PIKO_REPO (PIKO_TAG) ..."
+  piko_json="$(gh api "repos/$PIKO_REPO/releases/tags/$PIKO_TAG")" \
+    || die "no release tagged $PIKO_TAG on $PIKO_REPO"
+elif [ "${PIKO_CHANNEL:-release}" = "release" ]; then
   log "Resolving piko latest release from $PIKO_REPO ..."
   piko_json="$(gh api "repos/$PIKO_REPO/releases/latest")"
 else
@@ -138,7 +145,7 @@ for variant in $X_VARIANTS; do
   # Label is left unpinned (X's label is whatever piko's Change app icon sets); the
   # package name and signing cert are still pinned. Min-size floor is conservative.
   "$VANTAGE_ROOT/scripts/assert.sh" variant --variant "x-$variant" --result "$RESULT" --log "$LOGF" \
-    --apk "$OUT/$OUTAPK" --package "$X_PACKAGE" \
+    --apk "$OUT/$OUTAPK" --package "$X_PACKAGE" --version-code "$MAX_VERSION_CODE" \
     --nonneg "$A/x-nonnegotiable.txt" --inert "$A/x-inert-allowlist.txt" \
     --forbidden "$A/x-forbidden.txt" --min-size-mb "30"
 

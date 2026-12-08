@@ -10,8 +10,7 @@
 # because those are the features piko users report account suspensions around;
 # leaving them off keeps the account-risk profile close to a stock client.
 # Focus Lock is out because its cool-off period is a bypass of the lock-down.
-# The rest are cosmetic or unlock patches Postbox has no use for. Change version
-# code is X-only (compatible with com.twitter.android) and must never apply here.
+# The rest are cosmetic or unlock patches Postbox has no use for.
 Download media
 Download voice message
 External downloader
@@ -24,12 +23,15 @@ View live anonymously
 View DMs anonymously
 Disable typing status
 Mark chat as read manually
+Mark as read after reply
+Pause Reels watch history
 Disable screenshot detection
 Disable ads
 Theme
 Custom font
 Focus Lock
 Inbox lock
+Hidden chats
 Limit feed to following profiles
 Unlock Plus benefits
 Unlock developer options

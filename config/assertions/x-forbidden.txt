@@ -4,4 +4,6 @@
 # build if the patch actually applied.
 #
 # Browse tweet object is excluded by request (it only adds a share-menu debug entry).
+# piko 3.12 adds a second copy for the rebuilt X app ("NewX: ..."), excluded too.
 Browse tweet object
+NewX: Browse tweet object

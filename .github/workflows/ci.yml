@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2   # the resolver check below diffs against the parent
 
       - name: shellcheck (errors only)
         run: shellcheck -S error scripts/*.sh
@@ -48,3 +50,33 @@ jobs:
           out="$(mktemp -d)"
           (cd "$out" && python3 "$GITHUB_WORKSPACE/scripts/gen-obtainium-config.py")
           jq empty "$out/obtainium-config.json"
+
+      # The stock-APK resolvers only work while curl_cffi's Chrome profile gets
+      # past APKMirror's bot check from a runner IP, and nothing else in CI
+      # touches the network. A Dependabot bump of curl_cffi once auto-merged
+      # green and then broke every nightly that needed a new stock APK
+      # (0.16.3 -> 0.17.0, 2026-12). So when requirements.txt or a resolver
+      # changes, fetch one APKMirror release page with the pinned version and
+      # fail on anything but 200. Skipped otherwise, so an unrelated push never
+      # goes red because a mirror had a bad minute.
+      - name: Stock-APK resolver check (only when curl_cffi or a resolver changed)
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only HEAD^ HEAD -- requirements.txt 'scripts/*-dl.py')"
+          if [ -z "$changed" ]; then
+            echo "requirements.txt and the resolvers are unchanged - skipping."
+            exit 0
+          fi
+          echo "changed: $changed"
+          python3 -m pip install --quiet --user -r requirements.txt \
+            || python3 -m pip install --quiet --break-system-packages -r requirements.txt
+          python3 - <<'PY'
+          import sys
+          import curl_cffi
+          from curl_cffi import requests
+
+          url = "https://www.apkmirror.com/apk/google-inc/youtube/youtube-20-51-39-release/"
+          status = requests.Session(impersonate="chrome", timeout=60).get(url).status_code
+          print(f"curl_cffi {curl_cffi.__version__}: APKMirror release page HTTP {status}")
+          sys.exit(0 if status == 200 else 1)
+          PY

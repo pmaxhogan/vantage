@@ -1,4 +1,8 @@
 # Python dependencies of the build workflows (pip-installed in CI). Kept in a
 # manifest so Dependabot can see and bump them.
 # curl_cffi: Chrome TLS impersonation for the stock-APK resolvers (scripts/*-dl.py).
-curl_cffi==0.17.0
+# 0.17.0 is skipped on purpose: its default "chrome" profile (chrome152) gets a 403
+# from APKMirror on GitHub runner IPs, where 0.16.3 (chrome150) downloads fine
+# (measured 2026-12-07 with probe-sources.yml). ci.yml re-checks this whenever
+# this file changes, so a bump that is still blocked cannot auto-merge.
+curl_cffi==0.16.3

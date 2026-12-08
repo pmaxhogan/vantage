@@ -11,3 +11,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    ignore:
+      # Blocked by APKMirror from runner IPs, see requirements.txt. Later
+      # versions are still proposed and tested by the resolver check in ci.yml.
+      - dependency-name: curl-cffi
+        versions: ["0.17.0"]

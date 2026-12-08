@@ -270,8 +270,11 @@ reseam_bundle_engine() { # <bundle.reseam>
 # The CLI is published per engine version and a bundle names the engine it was
 # built for, so the version follows the bundle (RESEAM_CLI_VERSION pins it). A
 # version listed in config/reseam-cli-sha256.txt must match the hash recorded
-# there; a version that is not listed yet is used as downloaded and its hash goes
-# into the build manifest, the same trust morphe-cli gets. The CLI ships for
+# there. A version that is not listed stops the build: the publisher posts no
+# checksums, the binary runs on the machine that holds the signing keystore, and
+# the bundle (a third party) picks the version, so a new one waits until somebody
+# has looked at it and recorded its hash. RESEAM_ALLOW_UNPINNED=1 runs an
+# unlisted version once, on purpose (a trial of a new engine). The CLI ships for
 # linux-x64 and Windows only: anywhere else set RESEAM_BIN to something that runs
 # it (a container wrapper) and RESEAM_SCRUB_ENV=0 if that wrapper needs its env.
 #
@@ -305,8 +308,11 @@ setup_reseam_cli() {
     [ "$want" = "$RESEAM_CLI_SHA256" ] \
       || { rm -f "$RESEAM_BIN"; die "Reseam CLI $RESEAM_CLI_VERSION sha256 mismatch: expected $want got $RESEAM_CLI_SHA256"; }
     log "reseam CLI = $RESEAM_CLI_VERSION (sha256 pinned)"
+  elif [ "${RESEAM_ALLOW_UNPINNED:-}" = "1" ]; then
+    warn "reseam CLI $RESEAM_CLI_VERSION is not in config/reseam-cli-sha256.txt (sha256 $RESEAM_CLI_SHA256) - running it because RESEAM_ALLOW_UNPINNED=1"
   else
-    warn "reseam CLI $RESEAM_CLI_VERSION is not in config/reseam-cli-sha256.txt yet (sha256 $RESEAM_CLI_SHA256) - add it"
+    rm -f "$RESEAM_BIN"
+    die "reseam CLI $RESEAM_CLI_VERSION has no recorded hash and was not run. The bundle asks for a new engine version: check the release, then add this line to config/reseam-cli-sha256.txt: $RESEAM_CLI_VERSION $RESEAM_CLI_SHA256"
   fi
   export RESEAM_BIN RESEAM_CLI_VERSION RESEAM_CLI_SHA256
 }

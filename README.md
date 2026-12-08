@@ -756,7 +756,7 @@ config/
   reseam/youtube.json         anddea YouTube selection: preset none + 24 enabled, with options
   reseam/youtube-alt.json     the same set under the Alt name, package and icon
   reseam/music.json           anddea YouTube Music: recommended preset, enables, disables, branding
-  reseam-cli-sha256.txt       known Reseam CLI hashes per version
+  reseam-cli-sha256.txt       Reseam CLI hash per version; a version not listed stops the build
   morphe-youtube-options.json Morphe YouTube, default set + Custom branding + package
   x-options-max*.json         piko X, four files differing only in the daily-limit ceiling
   postbox-options.json        piko Instagram: every bundle patch listed, Postbox set enabled (--exclusive)

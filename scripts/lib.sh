@@ -296,6 +296,54 @@ setup_reseam_cli() {
   export RESEAM_BIN RESEAM_CLI_VERSION RESEAM_CLI_SHA256
 }
 
+# Sets BCPROV_JAR: the pinned BouncyCastle provider jar apksigner needs to read
+# the BKS signing keystore. Usage: setup_bcprov <tools_dir>
+setup_bcprov() {
+  local tools="$1"
+  : "${BCPROV_VERSION:?}"; : "${BCPROV_URL:?}"; : "${BCPROV_SHA256:?}"
+  BCPROV_JAR="$tools/bcprov-$BCPROV_VERSION.jar"
+  if [ ! -f "$BCPROV_JAR" ]; then
+    log "download bcprov-$BCPROV_VERSION.jar"
+    retry 3 curl -fsSL "$BCPROV_URL" -o "$BCPROV_JAR" || { rm -f "$BCPROV_JAR"; die "could not download bcprov $BCPROV_VERSION"; }
+  fi
+  local got; got="$(sha256_of "$BCPROV_JAR")"
+  [ "$got" = "$BCPROV_SHA256" ] \
+    || { rm -f "$BCPROV_JAR"; die "bcprov $BCPROV_VERSION sha256 mismatch: expected $BCPROV_SHA256 got $got"; }
+  export BCPROV_JAR
+}
+
+# Sign an APK with the Vantage keystore through apksigner, v2 only (what
+# morphe-cli produced for every Vantage APK before; all variants are minSdk 26+).
+# The keystore type is read from the file: morphe-cli keystores are BouncyCastle
+# BKS, which needs BCPROV_JAR (setup_bcprov); PKCS#12 and JKS load natively.
+# Usage: apksign_vantage <keystore> <in.apk> <out.apk>
+apksign_vantage() {
+  local ks="$1" in="$2" out="$3" apksigner jar magic
+  : "${VANTAGE_KEYSTORE_PASS:?VANTAGE_KEYSTORE_PASS must be set (keystore + entry password)}"
+  apksigner="$(find_sdk_tool apksigner || true)"
+  [ -n "$apksigner" ] || die "apksigner not found (Android SDK build-tools needed to sign with the Vantage key)"
+  # apksigner takes the input APK last: every option goes before it.
+  local -a args=(--ks "$ks" --ks-key-alias "${VANTAGE_KEYSTORE_ALIAS:-vantage}"
+    --ks-pass env:VANTAGE_KEYSTORE_PASS --key-pass env:VANTAGE_KEYSTORE_PASS
+    --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled false
+    --out "$out")
+  magic="$(head -c 4 "$ks" | od -An -tx1 | tr -d ' \n')"
+  case "$magic" in
+    30*|feedfeed)   # PKCS#12 (a DER SEQUENCE) or JKS
+      "$apksigner" sign "${args[@]}" "$in" || return 1
+      ;;
+    *)              # BKS
+      [ -n "${BCPROV_JAR:-}" ] && [ -f "$BCPROV_JAR" ] || die "the keystore is BKS: BCPROV_JAR must point at the BouncyCastle provider jar (setup_bcprov)"
+      jar="$(dirname "$apksigner")/lib/apksigner.jar"
+      [ -f "$jar" ] || die "apksigner.jar not found next to $apksigner"
+      java -cp "$jar:$BCPROV_JAR" com.android.apksigner.ApkSignerTool sign "${args[@]}" \
+        --ks-type BKS --ks-provider-class org.bouncycastle.jce.provider.BouncyCastleProvider "$in" || return 1
+      ;;
+  esac
+  rm -f "$out.idsig"
+  "$apksigner" verify "$out" >/dev/null || return 1
+}
+
 # Run the Reseam CLI. It is a third-party binary with no use for the keystore
 # password or the GitHub token, so it gets an empty environment.
 reseam_cli() {

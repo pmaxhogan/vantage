@@ -63,6 +63,8 @@ fi
 [ -f "$MORPHE_MPP" ] || dl "$MORPHE_MPP_URL" "$MORPHE_MPP"
 # Sets MORPHE_CLI_VERSION + CLI_JAR: latest stable cli that loads the bundle.
 setup_morphe_cli "$TOOLS" "${MORPHE_CLI_LAST_GOOD:-}" "$MORPHE_MPP"
+# Sets BCPROV_JAR, so apksigner can read the BKS signing keystore.
+setup_bcprov "$TOOLS"
 # Sets RESEAM_BIN + RESEAM_CLI_VERSION + RESEAM_CLI_SHA256 for the bundle's engine.
 setup_reseam_cli "$TOOLS" "$ANDDEA_RESEAM"
 : "${ANDDEA_BUNDLE_PUBKEY:?ANDDEA_BUNDLE_PUBKEY must be set in config/build.env}"

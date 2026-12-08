@@ -12,10 +12,12 @@
 #   it patches anything, so a renamed upstream patch fails the build by itself.
 # - The CLI refuses a bundle unless its signer's public key is passed (--trust).
 #   Each bundle is paired with the key it must be signed by: --bundle <file> <key>.
-# - The CLI only signs with ECDSA P-256 keys, and the Vantage key is RSA 4096.
-#   Installed apps only update over the same key, so the CLI signs with a
-#   throwaway key it creates next to its output and apksigner then replaces that
-#   signature with the Vantage one. assert.sh checks the final certificate.
+# - The CLI only signs with ECDSA P-256 keys from a PKCS#12 file, and the Vantage
+#   key is RSA 4096 in the BKS keystore morphe-cli made. Installed apps only
+#   update over the same key, so the CLI signs with a throwaway key it creates
+#   next to its output and apksigner then replaces that signature with the
+#   Vantage one (apksign_vantage in lib.sh). assert.sh checks the final
+#   certificate.
 #
 # The CLI has no result file. A morphe-cli shaped one ({appliedPatches,
 # failedPatches}, patch NAMES) is written from its log so assert.sh checks a
@@ -113,16 +115,9 @@ log "  applied $(wc -l < "$TMP/applied-ids.txt" | tr -d ' ') patches, $(jq '.app
 
 # ---- sign with the Vantage key -------------------------------------------
 : "${VANTAGE_KEYSTORE_PASS:?VANTAGE_KEYSTORE_PASS must be set (keystore + entry password)}"
-KS_ALIAS="${VANTAGE_KEYSTORE_ALIAS:-vantage}"
-APKSIGNER="$(find_sdk_tool apksigner || true)"
-[ -n "$APKSIGNER" ] || die "apksigner not found (Android SDK build-tools needed to sign Reseam output with the Vantage key)"
-# v2 only, like every morphe-cli signed Vantage APK before it (all variants are minSdk 26+).
-"$APKSIGNER" sign --ks "$KEYSTORE" --ks-key-alias "$KS_ALIAS" \
-  --ks-pass env:VANTAGE_KEYSTORE_PASS --key-pass env:VANTAGE_KEYSTORE_PASS \
-  --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled false \
-  --out "$OUT" "$UNSIGNED" || die "apksigner could not sign $(basename "$OUT") with the Vantage keystore"
-rm -f "$UNSIGNED" "$TMP/reseam-out.pk8" "$TMP/reseam-out.der" "$OUT.idsig"
-"$APKSIGNER" verify "$OUT" >/dev/null || die "apksigner verify failed on $OUT"
+apksign_vantage "$KEYSTORE" "$UNSIGNED" "$OUT" \
+  || die "apksigner could not sign $(basename "$OUT") with the Vantage keystore"
+rm -f "$UNSIGNED" "$TMP/reseam-out.pk8" "$TMP/reseam-out.der"
 # apksigner does not check alignment; Android 11+ refuses an APK whose
 # resources.arsc is compressed or not 4-byte aligned.
 ZIPALIGN="$(find_sdk_tool zipalign || true)"

@@ -71,7 +71,7 @@ M still goes through morphe-cli. Each one has a selection file,
 the option values. An unknown patch name or option key stops the build before it
 patches anything. The Reseam CLI only signs with ECDSA keys and the Vantage key
 is RSA, so `patch-reseam.sh` lets the CLI sign with a throwaway key and then
-re-signs with the Vantage keystore through `apksigner`; the certificate pin in
+re-signs with the Vantage keystore (a BouncyCastle BKS file) through `apksigner`; the certificate pin in
 `assert.sh` checks the result.
 
 Vantage Music carries three patches that upstream anddea does not have. They live

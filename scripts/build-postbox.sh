@@ -143,7 +143,11 @@ fi
 PIKO_MPP="$TOOLS/piko-$PIKO_VERSION.mpp"
 dl() { log "download $(basename "$2")"; curl -fsSL "$1" -o "$2" || die "download failed: $1"; }
 [ -f "$PIKO_MPP" ] || dl "$PIKO_MPP_URL" "$PIKO_MPP"
-# Sets MORPHE_CLI_VERSION + CLI_JAR (latest stable cli that loads piko).
+# Sets MORPHE_CLI_VERSION + CLI_JAR: POSTBOX_MORPHE_CLI_VERSION when set (see
+# config/build.env), else the latest stable cli that loads piko.
+if [ -n "${POSTBOX_MORPHE_CLI_VERSION:-}" ]; then
+  MORPHE_CLI_VERSION="$POSTBOX_MORPHE_CLI_VERSION"
+fi
 setup_morphe_cli "$TOOLS" "$last_cli" "$PIKO_MPP"
 
 # ---- resolve target Instagram version (piko bundle is the binding constraint) --

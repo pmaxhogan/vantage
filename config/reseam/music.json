@@ -1,0 +1,80 @@
+{
+  "package": "com.google.android.apps.youtube.music",
+  "preset": "recommended",
+  "enable": [
+    "Hide account components",
+    "Hide action bar components",
+    "Hide ads",
+    "Flyout menu components",
+    "Disable forced auto captions",
+    "Hide layout components",
+    "Remove viewer discretion dialog",
+    "Enable landscape mode",
+    "Restore old style library shelf",
+    "Disable dislike redirection",
+    "Disable Cairo splash animation",
+    "Spoof app version for lyrics",
+    "Change start page",
+    "Track crossfade",
+    "Custom branding for YouTube Music",
+    "Theme",
+    "Translations for YouTube Music",
+    "Visual preferences icons for YouTube Music",
+    "Remove background playback restrictions",
+    "Bitrate default value",
+    "Disable QUIC protocol",
+    "Change share sheet",
+    "Bypass image region restrictions",
+    "Sanitize sharing links",
+    "Watch history",
+    "Navigation bar components",
+    "Player components",
+    "Certificate spoof",
+    "GmsCore support",
+    "Return YouTube Dislike",
+    "Return YouTube Username",
+    "Settings for YouTube Music",
+    "SponsorBlock",
+    "Video playback",
+    "Force original audio",
+    "Settings menu filter",
+    "Spoof video streams",
+    "Third-party lyrics"
+  ],
+  "disable": [
+    "Spoof Wi-Fi connection",
+    "Disable edge-to-edge display",
+    "Change installer package name",
+    "Override certificate pinning",
+    "Spoof signature",
+    "Change version code",
+    "Spoof app version",
+    "Hide overlay filter",
+    "Hide player overlay filter",
+    "Disable music video in album",
+    "Enable debug logging"
+  ],
+  "options": {
+    "Custom branding for YouTube Music": {
+      "customName": "Vantage Music",
+      "customIcon": "config/icon/vantage-music",
+      "appIcon": "custom"
+    },
+    "Visual preferences icons for YouTube Music": {
+      "settingsMenuIcon": "extension",
+      "applyToAll": true
+    },
+    "GmsCore support": {
+      "gmsCoreVendorGroupId": "app.revanced",
+      "checkGmsCore": true,
+      "disableCoreServices": false,
+      "packageNameYouTube": "app.vantage.youtube",
+      "packageNameYouTubeMusic": "app.vantage.youtube.music",
+      "patchAllManifest": false
+    },
+    "Settings for YouTube Music": {
+      "insertPosition": "pref_key_parent_tools",
+      "rvxSettingsLabel": "Vantage"
+    }
+  }
+}

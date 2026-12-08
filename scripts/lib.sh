@@ -244,6 +244,96 @@ resolve_target_version() {
     | grep -viE 'ripped' | sort -V | tail -1
 }
 
+# ---- Reseam CLI (anddea 5.0.0+ bundles) -----------------------------------
+# The engine version a .reseam bundle was built for, from its manifest.
+reseam_bundle_engine() { # <bundle.reseam>
+  unzip -p "$1" manifest.toml 2>/dev/null | sed -nE 's/^engine = "([^"]+)".*/\1/p' | head -1
+}
+
+# Sets RESEAM_BIN, RESEAM_CLI_VERSION and RESEAM_CLI_SHA256.
+#
+# The CLI is published per engine version and a bundle names the engine it was
+# built for, so the version follows the bundle (RESEAM_CLI_VERSION pins it). A
+# version listed in config/reseam-cli-sha256.txt must match the hash recorded
+# there; a version that is not listed yet is used as downloaded and its hash goes
+# into the build manifest, the same trust morphe-cli gets. The CLI ships for
+# linux-x64 and Windows only: anywhere else set RESEAM_BIN to something that runs
+# it (a container wrapper) and RESEAM_SCRUB_ENV=0 if that wrapper needs its env.
+#
+# Usage: setup_reseam_cli <tools_dir> <bundle.reseam>
+setup_reseam_cli() {
+  local tools="$1" bundle="$2" engine
+  engine="$(reseam_bundle_engine "$bundle")"
+  [ -n "$engine" ] || die "could not read the engine version from $(basename "$bundle")"
+  if [ -n "${RESEAM_BIN:-}" ]; then
+    [ -x "$RESEAM_BIN" ] || die "RESEAM_BIN is not executable: $RESEAM_BIN"
+    RESEAM_CLI_VERSION="${RESEAM_CLI_VERSION:-$engine}"; RESEAM_CLI_SHA256="local"
+    log "reseam CLI = $RESEAM_BIN (RESEAM_BIN override, bundle engine $engine)"
+    export RESEAM_BIN RESEAM_CLI_VERSION RESEAM_CLI_SHA256
+    return 0
+  fi
+  [ "$(uname -s)-$(uname -m)" = "Linux-x86_64" ] \
+    || die "the Reseam CLI ships for linux-x64 only; set RESEAM_BIN to a wrapper that runs it here"
+  RESEAM_CLI_VERSION="${RESEAM_CLI_VERSION:-$engine}"
+  : "${RESEAM_CLI_URL:?RESEAM_CLI_URL must be set in config/build.env}"
+  RESEAM_BIN="$tools/reseam-$RESEAM_CLI_VERSION"
+  if [ ! -f "$RESEAM_BIN" ]; then
+    log "download reseam CLI $RESEAM_CLI_VERSION"
+    retry 3 curl -fsSL "${RESEAM_CLI_URL//\{version\}/$RESEAM_CLI_VERSION}" -o "$RESEAM_BIN" \
+      || { rm -f "$RESEAM_BIN"; die "could not download the Reseam CLI $RESEAM_CLI_VERSION"; }
+  fi
+  chmod +x "$RESEAM_BIN"
+  RESEAM_CLI_SHA256="$(sha256_of "$RESEAM_BIN")"
+  local want
+  want="$(awk -v v="$RESEAM_CLI_VERSION" '$1 == v { print $2 }' "$VANTAGE_ROOT/config/reseam-cli-sha256.txt" | head -1)"
+  if [ -n "$want" ]; then
+    [ "$want" = "$RESEAM_CLI_SHA256" ] \
+      || { rm -f "$RESEAM_BIN"; die "Reseam CLI $RESEAM_CLI_VERSION sha256 mismatch: expected $want got $RESEAM_CLI_SHA256"; }
+    log "reseam CLI = $RESEAM_CLI_VERSION (sha256 pinned)"
+  else
+    warn "reseam CLI $RESEAM_CLI_VERSION is not in config/reseam-cli-sha256.txt yet (sha256 $RESEAM_CLI_SHA256) - add it"
+  fi
+  export RESEAM_BIN RESEAM_CLI_VERSION RESEAM_CLI_SHA256
+}
+
+# Run the Reseam CLI. It is a third-party binary with no use for the keystore
+# password or the GitHub token, so it gets an empty environment.
+reseam_cli() {
+  : "${RESEAM_BIN:?RESEAM_BIN not set (run setup_reseam_cli first)}"
+  if [ "${RESEAM_SCRUB_ENV:-1}" = "1" ]; then
+    env -i PATH="$PATH" HOME="${TMPDIR:-/tmp}" NO_COLOR=1 "$RESEAM_BIN" "$@"
+  else
+    NO_COLOR=1 "$RESEAM_BIN" "$@"
+  fi
+}
+
+# `reseam bundle list --json` for one bundle, refusing a bundle that is not
+# signed by the expected key. Usage: reseam_bundle_list <bundle> <pubkey> <out.json>
+reseam_bundle_list() {
+  local bundle="$1" key="$2" out="$3"
+  reseam_cli bundle list --json --trust "$key" "$bundle" > "$out" \
+    || die "reseam bundle list failed for $(basename "$bundle")"
+  jq -e --arg k "$key" '.bundles | length == 1 and .[0].public_key == $k and .[0].trusted == true
+                        and ((.[0].problem // "") == "")' "$out" >/dev/null \
+    || die "$(basename "$bundle") is not a clean bundle signed by $key: $(jq -c '.bundles' "$out")"
+}
+
+# Newest patch-compatible app version for a package from a `reseam bundle list
+# --json` listing: the newest version in the top patch-count tier, as
+# resolve_target_version does for a .mpp. A non-empty $3 pins/overrides.
+resolve_target_version_reseam() {
+  local list="$1" pkg="$2" pin="${3:-}"
+  if [ -n "$pin" ]; then printf '%s\n' "$pin"; return 0; fi
+  local tiers
+  tiers="$(jq -r --arg p "$pkg" '
+    [.patches[] | select(.hidden | not) | .compatibility.packages[]?
+     | select(.package == $p) | .versions[]?]
+    | group_by(.) | map({v: .[0], n: length}) | (map(.n) | max) as $max
+    | map(select(.n == $max))[] | .v' "$list")"
+  [ -n "$tiers" ] || die "the bundle lists no versions for $pkg"
+  sort -V <<<"$tiers" | tail -1
+}
+
 # Read a data file into a bash array, skipping blank lines and # comments.
 # Usage: read_list OUT_ARRAY_NAME path/to/file
 read_list() {

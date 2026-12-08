@@ -11,6 +11,14 @@ on:
         description: "Force a build even if no upstream patch versions changed"
         type: boolean
         default: false
+      release:
+        description: "Publish a release (off = build, assert and upload the APKs as a run artifact only)"
+        type: boolean
+        default: true
+      anddea_bundle_run:
+        description: "Test an unreleased fork bundle: run id of a 'Build patches (.reseam)' run on the fork (its reseam-bundle artifact). Never releases."
+        type: string
+        default: ""
 
 # A manual run overlapping the cron shouldn't double-build, so queue it rather
 # than cancelling the one in progress.
@@ -60,12 +68,42 @@ jobs:
             || python3 -m pip install --quiet -r requirements.txt
           python3 -c "import curl_cffi; print('curl_cffi', curl_cffi.__version__)"
 
-      - name: Build Vantage (resolve, skip-if-unchanged, patch x3, assert, release)
+      - name: Fetch an unreleased fork bundle (manual test runs only)
+        if: github.event.inputs.anddea_bundle_run != ''
+        env:
+          BUNDLE_RUN: ${{ github.event.inputs.anddea_bundle_run }}
         run: |
           set -euo pipefail
-          FORCE=""
+          case "$BUNDLE_RUN" in *[!0-9]*) echo "anddea_bundle_run must be a run id"; exit 1;; esac
+          . config/build.env
+          mkdir -p "$RUNNER_TEMP/bundle"
+          gh run download "$BUNDLE_RUN" -R "$ANDDEA_REPO" -n reseam-bundle -D "$RUNNER_TEMP/bundle"
+          bundle="$(find "$RUNNER_TEMP/bundle" -name '*.reseam' | head -1)"
+          [ -n "$bundle" ] || { echo "no .reseam file in the reseam-bundle artifact of run $BUNDLE_RUN"; exit 1; }
+          echo "ANDDEA_BUNDLE=$bundle" >> "$GITHUB_ENV"
+
+      - name: Build Vantage (resolve, skip-if-unchanged, patch x4, assert, release)
+        run: |
+          set -euo pipefail
+          FORCE=""; RELEASE="--release"
           if [ "${{ github.event.inputs.force }}" = "true" ]; then FORCE="--force"; fi
-          bash scripts/build.sh $FORCE --release
+          if [ "${{ github.event.inputs.release }}" = "false" ] || [ -n "${ANDDEA_BUNDLE:-}" ]; then
+            FORCE="--force"; RELEASE=""
+          fi
+          bash scripts/build.sh $FORCE $RELEASE
+
+      - name: Upload the APKs (runs that do not release)
+        if: github.event.inputs.release == 'false' || github.event.inputs.anddea_bundle_run != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: vantage-apks
+          path: |
+            build/release/*.apk
+            build/release/built-versions.json
+            build/out/*.log
+            build/out/*-result.json
+          compression-level: 0
+          retention-days: 3
 
       - name: Upload build logs on failure
         if: failure()

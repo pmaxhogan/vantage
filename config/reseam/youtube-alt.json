@@ -1,0 +1,63 @@
+{
+  "package": "com.google.android.youtube",
+  "preset": "none",
+  "enable": [
+    "Hide ads",
+    "DeArrow",
+    "Restore original titles",
+    "Hide feed components",
+    "Navigation bar components",
+    "Change start page",
+    "Set transcript cookies",
+    "Custom branding for YouTube",
+    "Hide shortcuts",
+    "Remove background playback restrictions",
+    "Sanitize sharing links",
+    "Hide comments components",
+    "Player components",
+    "Description components",
+    "Overlay buttons",
+    "Shorts components",
+    "Disable resuming Shorts on startup",
+    "Swipe controls",
+    "GmsCore support",
+    "Return YouTube Dislike",
+    "Return YouTube Username",
+    "Settings for YouTube",
+    "SponsorBlock",
+    "Video playback"
+  ],
+  "options": {
+    "Custom branding for YouTube": {
+      "customName": "Vantage Alt",
+      "customIcon": "config/icon/vantage-alt",
+      "appIcon": "custom"
+    },
+    "Hide shortcuts": {
+      "explore": false,
+      "subscriptions": false,
+      "search": false,
+      "shorts": true
+    },
+    "Overlay buttons": {
+      "iconType": "rounded",
+      "bottomMargin": "2.5dip",
+      "widerButtonsSpace": false,
+      "changeTopButtons": true
+    },
+    "GmsCore support": {
+      "gmsCoreVendorGroupId": "app.revanced",
+      "checkGmsCore": true,
+      "disableCoreServices": false,
+      "packageNameYouTube": "app.vantage.youtube.alt",
+      "packageNameYouTubeMusic": "app.vantage.youtube.music",
+      "patchAllManifest": false
+    },
+    "Settings for YouTube": {
+      "rvxSettingsLabel": "Vantage Alt"
+    },
+    "SponsorBlock": {
+      "NewSegmentAlignment": "right"
+    }
+  }
+}

@@ -53,19 +53,30 @@ works the same way with its own `postbox-v...` releases.
 
 | Variant | App | Package | Label | Patch source |
 |---|---|---|---|---|
-| Vantage | YouTube | `app.vantage.youtube` | Vantage | anddea dev, 23-patch curated (`--exclusive`) |
-| Vantage Alt | YouTube | `app.vantage.youtube.alt` | Vantage Alt | anddea dev, same 23-patch set as Vantage |
-| Vantage Music | YouTube Music | `app.vantage.youtube.music` | Vantage Music | anddea dev, default set, plus `Keep playback on activity destroy`, `Play videos Music marks unavailable` and `Seek buttons for long tracks` from [vantage-patches](https://github.com/pmaxhogan/vantage-patches) |
+| Vantage | YouTube | `app.vantage.youtube` | Vantage | anddea fork (Reseam bundle), 24-patch curated set |
+| Vantage Alt | YouTube | `app.vantage.youtube.alt` | Vantage Alt | anddea fork, same 24-patch set as Vantage |
+| Vantage Music | YouTube Music | `app.vantage.youtube.music` | Vantage Music | anddea fork, recommended set, plus the fork's own `Keep playback on activity destroy`, `Play videos Music marks unavailable` and `Seek buttons for long tracks` |
 | Vantage M | YouTube | `app.vantage.youtube.morphe` | Vantage M | Morphe official, default set |
 
 Vantage Alt is the same build as Vantage, identical patch set and options, with a
 different name, package, settings label, and icon (amber instead of cyan). The
 separate package lets you run two copies of patched YouTube side by side, for
-example with two accounts. Its config is `config/youtube-alt-options.json`.
+example with two accounts. Its config is `config/reseam/youtube-alt.json`.
 
-Vantage Music stacks one extra bundle on top of anddea:
-[vantage-patches](https://github.com/pmaxhogan/vantage-patches), which adds
-`Keep playback on activity destroy`. When Android reclaims memory it can destroy
+The three anddea variants are patched with the [Reseam](https://reseam.app) CLI
+from the fork's signed `.reseam` bundle (anddea moved off Morphe in 5.0.0); Vantage
+M still goes through morphe-cli. Each one has a selection file,
+`config/reseam/<variant>.json`: a `preset` (`none` for the curated YouTube set,
+`recommended` for Music), the patches to `enable` and `disable` on top of it, and
+the option values. An unknown patch name or option key stops the build before it
+patches anything. The Reseam CLI only signs with ECDSA keys and the Vantage key
+is RSA, so `patch-reseam.sh` lets the CLI sign with a throwaway key and then
+re-signs with the Vantage keystore through `apksigner`; the certificate pin in
+`assert.sh` checks the result.
+
+Vantage Music carries three patches that upstream anddea does not have. They live
+in the fork (they were a separate bundle, vantage-patches, while anddea was a
+Morphe bundle). One is `Keep playback on activity destroy`. When Android reclaims memory it can destroy
 the Music screen while a track is playing in the background, and stock YouTube
 Music reacts by stopping the player and dropping its playback service, so the
 next memory sweep kills it. The patch keeps the player running through a
@@ -453,7 +464,8 @@ package name, label, badge number, and icon color per clone.
 
 ## Enabled patches (Vantage / Vantage Alt)
 
-These 23 patches are the curated set applied with `--exclusive`, so only they run.
+These patches are the curated set (`preset: none` plus an explicit `enable` list), so
+only they and the patches they depend on run.
 Vantage and Vantage Alt use the exact same set. Vantage Music and Vantage M use
 different sets and aren't listed here.
 
@@ -546,21 +558,24 @@ Import, then pick the JSON.
 
 `.github/workflows/build.yml` runs `scripts/build.sh`, which:
 
-1. `resolve-versions.sh` finds the latest anddea fork release, the latest Morphe
-   stable release, and the pinned morphe-cli jar. It reads the newest existing
+1. `resolve-versions.sh` finds the latest anddea fork release (its `.reseam`
+   bundle) and the latest Morphe stable release. It reads the newest existing
    Release's `built-versions.json` manifest, and if neither patch version changed
    (and `--force` wasn't passed) it exits early. The latest Release is the state;
    there's no committed state file.
 2. Decodes the signing keystore from the `VANTAGE_KEYSTORE_B64` secret to a
-   runtime file, then downloads the morphe-cli jar and both `.mpp` bundles.
-3. Resolves each variant's target app version with `morphe-cli list-versions`,
-   taking the newest in the top patch-count tier unless pinned in
-   `config/build.env`.
+   runtime file, then downloads both bundles, the morphe-cli jar and the Reseam
+   CLI that matches the fork bundle's engine version. The fork bundle must be
+   signed by the key pinned in `config/build.env` (`ANDDEA_BUNDLE_PUBKEY`).
+3. Resolves each variant's target app version from its bundle (`reseam bundle
+   list` / `morphe-cli list-versions`), taking the newest in the top patch-count
+   tier unless pinned in `config/build.env`.
 4. Runs the keystore pre-flight check (`assert.sh`).
-5. For each variant, runs `download-apk.sh`, then `patch.sh`, then `assert.sh`.
+5. For each variant, runs `download-apk.sh`, then `patch-reseam.sh` (anddea
+   variants) or `patch.sh` (Vantage M), then `assert.sh`.
 6. Creates one Release with all four APKs, `built-versions.json`, the Obtainium
    config, and the golden settings files. The tag encodes the date and patch
-   versions, for example `v2026.07.05-anddea4.2.0-dev.2-vp0.1.2-morphe1.33.0`.
+   versions, for example `v2026.12.08-anddea5.0.0-dev.2-vantage.1-morphe1.33.0`.
 
 Old releases stay put, so a rollback is just pointing Obtainium at an earlier tag.
 Since the repo is public, GitHub disables the scheduled workflow after 60 days
@@ -610,8 +625,11 @@ independently:
 
 - every non-negotiable patch name must appear in `appliedPatches[]`
 - `failedPatches` must be empty
-- the exclusive YouTube set must be exactly 23 patches (name-check only for the
-  Music and Morphe default sets, which grow over time)
+- the curated YouTube set must apply exactly the expected number of selectable
+  patches (name-check only for the Music and Morphe default sets, which grow
+  over time)
+- any other warning the Reseam CLI logs for a patch fails the build unless it is
+  in that variant's warn allowlist
 - any `"not supported in this version"` in the log fails the build unless the
   patch is in that variant's inert allowlist
 - the keystore hash (pre-flight) and signing-cert SHA-256 (post-build) must match
@@ -735,8 +753,10 @@ scripts/
   build-postbox.sh            Postbox (Instagram) orchestrator, isolated; its own postbox-v* release
   gen-obtainium-config.py     regenerates obtainium-config.json (edit here, not the JSON)
 config/
-  youtube-options.json        anddea YouTube, 23 enabled
-  music-options.json          anddea YouTube Music, default set + branding
+  reseam/youtube.json         anddea YouTube selection: preset none + 24 enabled, with options
+  reseam/youtube-alt.json     the same set under the Alt name, package and icon
+  reseam/music.json           anddea YouTube Music: recommended preset, enables, disables, branding
+  reseam-cli-sha256.txt       known Reseam CLI hashes per version
   morphe-youtube-options.json Morphe YouTube, default set + Custom branding + package
   x-options-max*.json         piko X, four files differing only in the daily-limit ceiling
   postbox-options.json        piko Instagram: every bundle patch listed, Postbox set enabled (--exclusive)
@@ -771,7 +791,7 @@ bash scripts/build.sh --force                 # build + stage in build/release
   headless-browser resolver instead. Having two sources covers one of them
   breaking.
 - The setting defaults live in the fork's patch bundle, so changing one means
-  editing the fork's `Settings.java` and rebuilding the `.mpp`, not this repo. The
+  editing the fork's `vantage/defaults.tsv` and rebuilding its bundle, not this repo. The
   Music golden file is empty since its behaviors are already RVX defaults.
 - The scheduled workflow auto-disables after 60 days without a commit. If upstream
   patches go quiet that long the cron stops; a weekly keepalive commit or a manual

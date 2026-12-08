@@ -5,6 +5,10 @@
 # inert patches as "applied". So we independently verify the result JSON, the
 # log, the signing cert, and the APK structure.
 #
+# Reseam variants (the anddea fork) go through the same checks: patch-reseam.sh
+# writes the same result JSON from the Reseam CLI's log, and the CLI words an
+# inert patch the same way ('"<name>" is not supported in this version').
+#
 # Two subcommands:
 #   assert.sh keystore-preflight <keystore>
 #       Assert the keystore exists and its SHA-256 == $VANTAGE_KEYSTORE_SHA256.
@@ -14,6 +18,7 @@
 #   assert.sh variant --variant <name> --result <json> --log <log> --apk <apk> \
 #       --package <pkg> --label <label> --nonneg <file> --inert <file> \
 #       [--expected-count <n>] [--settings <json>] [--min-size-mb <n>]
+#       [--warn-allowlist <file>]
 #       All post-build checks. Any failure exits non-zero (blocks the release).
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -43,7 +48,7 @@ keystore_preflight() {
 
 # ================================ variant ==================================
 assert_variant() {
-  local NAME="" RESULT="" LOG="" APK="" PKG="" LABEL="" NONNEG="" INERT="" FORBIDDEN="" COUNT="" SETTINGS="" MINMB="40" DEXSTRINGS=""
+  local NAME="" RESULT="" LOG="" APK="" PKG="" LABEL="" NONNEG="" INERT="" FORBIDDEN="" COUNT="" SETTINGS="" MINMB="40" DEXSTRINGS="" WARNOK=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --variant) NAME="$2"; shift 2;;
@@ -56,6 +61,7 @@ assert_variant() {
       --inert) INERT="$2"; shift 2;;
       --forbidden) FORBIDDEN="$2"; shift 2;;
       --expected-count) COUNT="$2"; shift 2;;
+      --warn-allowlist) WARNOK="$2"; shift 2;;
       --settings) SETTINGS="$2"; shift 2;;
       --min-size-mb) MINMB="$2"; shift 2;;
       --dex-strings) DEXSTRINGS="$2"; shift 2;;
@@ -127,11 +133,29 @@ assert_variant() {
     fi
   done
 
+  # --- 4a. any other patcher warning (Reseam) ------------------------------
+  # The Reseam CLI logs " WARN patch{patch=...}: <message>" when a patch applied
+  # but part of it did not take (a hook it could not place, say). Nothing else
+  # catches that, so every such line must be an inert notice (checked above) or
+  # contain a line of the variant's warn allowlist.
+  local -a warnok=(); local w wline wok
+  if [ -n "$WARNOK" ] && [ -f "$WARNOK" ]; then read_list warnok "$WARNOK"; fi
+  while IFS= read -r wline; do
+    [ -z "$wline" ] && continue
+    wok=""
+    for w in "${warnok[@]:-}"; do
+      [ -n "$w" ] && [[ "$wline" == *"$w"* ]] && { wok=1; break; }
+    done
+    if [ -n "$wok" ]; then log "[$NAME] patcher warning (allowlisted): ${wline#* WARN }"
+    else warn "[$NAME] UNEXPECTED patcher warning: ${wline#* WARN }"; fail=1; fi
+  done < <(grep -E '^[0-9TZ:.-]+ +WARN ' "$LOG" | grep -vi 'is not supported in this version' || true)
+
   # --- 4b. custom-icon guard ----------------------------------------------
   # The Custom branding icon patch only warns on an unresolvable icon folder path
   # ("Invalid app icon path: ..."); it still reports "Applied" and counts toward
   # appliedPatches, so a silently-skipped icon would otherwise pass every check.
-  # A skipped icon must fail the build.
+  # A skipped icon must fail the build. (The Reseam CLI refuses to patch at all
+  # when the icon folder is missing, so this only ever fires for morphe-cli.)
   if grep -qi 'Invalid app icon path' "$LOG"; then
     warn "[$NAME] custom icon SILENTLY SKIPPED - morphe-cli logged 'Invalid app icon path' (the APK carries the stock icon)"
     grep -i 'Invalid app icon path' "$LOG" >&2

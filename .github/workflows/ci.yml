@@ -37,8 +37,14 @@ jobs:
       - name: JSON configs parse
         run: |
           set -euo pipefail
-          for f in config/*.json; do
+          for f in config/*.json config/reseam/*.json; do
             jq empty "$f"
+          done
+          # Reseam selection files: the shape patch-reseam.sh reads.
+          for f in config/reseam/*.json; do
+            jq -e '(.preset | IN("recommended", "all", "none")) and (.enable | type == "array")
+                   and ((.disable // []) | type == "array") and ((.options // {}) | type == "object")' "$f" >/dev/null \
+              || { echo "bad selection file: $f"; exit 1; }
           done
 
       # gen-obtainium-config.py writes obtainium-config.json into the CWD, so

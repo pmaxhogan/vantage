@@ -1,0 +1,4 @@
+# sha256 of the Reseam CLI (reseam-linux-x64) per version: "<version> <sha256>".
+# setup_reseam_cli refuses a download whose hash differs from the one listed
+# here. A version that is not listed builds with a warning; add its line then.
+1.4.1 5c41971eb1a3fe9abdab2dfac3de2fa90d19756bfe0899f0f8749771835a2af0

@@ -6,13 +6,15 @@
 # manifest asset, never a state file in the tree.
 #
 # Resolves:
-#   - anddea dev channel  = latest PRERELEASE on ANDDEA_REPO (+ its .mpp asset URL)
+#   - anddea channel      = latest release on ANDDEA_REPO (+ its .reseam bundle
+#                           URL), or the local bundle named by ANDDEA_BUNDLE
 #   - morphe channel      = latest stable RELEASE on MORPHE_PATCHES_REPO (+ .mpp URL)
 #   - morphe-cli          = NOT resolved here: build.sh picks it once the bundles
 #                           are downloaded (setup_morphe_cli). This only reports
 #                           the last release's cli as MORPHE_CLI_LAST_GOOD.
 #   - NEEDS_BUILD         = true unless (both patch versions == last release's
-#                           manifest) and not --force
+#                           manifest, which was itself a Reseam build) and not
+#                           --force
 #
 # Writes KEY=VALUE lines to the output file (arg 1, default build/resolved.env)
 # and echoes a human summary. Requires `gh` (authenticated) and `jq`.
@@ -36,18 +38,26 @@ GH_REPO="${GITHUB_REPOSITORY:-${VANTAGE_REPO:-}}"
 # ---- anddea: latest release (fork) or prerelease (upstream) ---------------
 # The fork (pmaxhogan/revanced-patches) publishes normal releases (ANDDEA_CHANNEL
 # =release); upstream anddea uses prereleases for its dev channel. Support both.
-if [ "${ANDDEA_CHANNEL:-prerelease}" = "release" ]; then
-  log "Resolving latest release from $ANDDEA_REPO (baked-defaults fork) ..."
-  anddea_json="$(gh api "repos/$ANDDEA_REPO/releases/latest")"
+# ANDDEA_BUNDLE=<local .reseam> builds against a bundle that is not released yet.
+ANDDEA_BUNDLE_URL=""
+if [ -n "${ANDDEA_BUNDLE:-}" ]; then
+  [ -f "$ANDDEA_BUNDLE" ] || die "ANDDEA_BUNDLE set but not found: $ANDDEA_BUNDLE"
+  ANDDEA_VERSION="local-$(sha256_of "$ANDDEA_BUNDLE" | cut -c1-8)"
+  log "Using local anddea bundle $ANDDEA_BUNDLE"
 else
-  log "Resolving anddea dev prerelease from $ANDDEA_REPO ..."
-  anddea_json="$(gh api "repos/$ANDDEA_REPO/releases" --paginate \
-    | jq -c "[.[] | select(.prerelease==true)] | first" )"
+  if [ "${ANDDEA_CHANNEL:-prerelease}" = "release" ]; then
+    log "Resolving latest release from $ANDDEA_REPO (baked-defaults fork) ..."
+    anddea_json="$(gh api "repos/$ANDDEA_REPO/releases/latest")"
+  else
+    log "Resolving anddea dev prerelease from $ANDDEA_REPO ..."
+    anddea_json="$(gh api "repos/$ANDDEA_REPO/releases" --paginate \
+      | jq -c "[.[] | select(.prerelease==true)] | first" )"
+  fi
+  [ "$anddea_json" != "null" ] && [ -n "$anddea_json" ] || die "no release found on $ANDDEA_REPO"
+  ANDDEA_VERSION="$(jq -r '.tag_name' <<<"$anddea_json" | sed 's/^v//')"
+  ANDDEA_BUNDLE_URL="$(jq -r '.assets[] | select(.name|endswith(".reseam")) | .browser_download_url' <<<"$anddea_json" | head -1)"
+  [ -n "$ANDDEA_BUNDLE_URL" ] || die "no .reseam asset on anddea release $ANDDEA_VERSION (anddea 5.0.0+ ships a Reseam bundle; an older .mpp release cannot be built by this script)"
 fi
-[ "$anddea_json" != "null" ] && [ -n "$anddea_json" ] || die "no release found on $ANDDEA_REPO"
-ANDDEA_VERSION="$(jq -r '.tag_name' <<<"$anddea_json" | sed 's/^v//')"
-ANDDEA_MPP_URL="$(jq -r '.assets[] | select(.name|endswith(".mpp")) | .browser_download_url' <<<"$anddea_json" | head -1)"
-[ -n "$ANDDEA_MPP_URL" ] || die "no .mpp asset on anddea prerelease $ANDDEA_VERSION"
 log "  anddea = $ANDDEA_VERSION"
 
 # ---- morphe patches: latest stable release --------------------------------
@@ -58,17 +68,9 @@ MORPHE_MPP_URL="$(jq -r '.assets[] | select(.name|endswith(".mpp")) | .browser_d
 [ -n "$MORPHE_MPP_URL" ] || die "no .mpp asset on morphe release $MORPHE_VERSION"
 log "  morphe = $MORPHE_VERSION"
 
-# ---- vantage-patches: latest release (stacked on anddea for Music) --------
-log "Resolving vantage-patches latest release from $VANTAGE_PATCHES_REPO ..."
-vp_json="$(gh api "repos/$VANTAGE_PATCHES_REPO/releases/latest")"
-VANTAGE_PATCHES_VERSION="$(jq -r '.tag_name' <<<"$vp_json" | sed 's/^v//')"
-VANTAGE_PATCHES_MPP_URL="$(jq -r '.assets[] | select(.name|endswith(".mpp")) | .browser_download_url' <<<"$vp_json" | head -1)"
-[ -n "$VANTAGE_PATCHES_MPP_URL" ] || die "no .mpp asset on vantage-patches release $VANTAGE_PATCHES_VERSION"
-log "  vantage-patches = $VANTAGE_PATCHES_VERSION"
-
 # ---- skip logic: compare with last build release's manifest ---------------
 NEEDS_BUILD="true"
-LAST_ANDDEA=""; LAST_MORPHE=""; LAST_VANTAGE=""; LAST_CLI=""
+LAST_ANDDEA=""; LAST_MORPHE=""; LAST_CLI=""; LAST_RESEAM=""
 if [ -n "$GH_REPO" ]; then
   log "Reading last build release manifest from $GH_REPO ..."
   # Newest YouTube build release: tags "v<date>-anddea...". Vantage X ("x-v..."),
@@ -85,11 +87,13 @@ if [ -n "$GH_REPO" ]; then
          -O "$OUTFILE.manifest" --clobber 2>/dev/null; then
       LAST_ANDDEA="$(jq -r '.anddeaVersion // empty' "$OUTFILE.manifest")"
       LAST_MORPHE="$(jq -r '.morphePatchesVersion // empty' "$OUTFILE.manifest")"
-      LAST_VANTAGE="$(jq -r '.vantagePatchesVersion // empty' "$OUTFILE.manifest")"
       LAST_CLI="$(jq -r '.morpheCliVersion // empty' "$OUTFILE.manifest")"
-      log "  last release $last_tag built with anddea=$LAST_ANDDEA morphe=$LAST_MORPHE vantage-patches=$LAST_VANTAGE cli=$LAST_CLI"
+      LAST_RESEAM="$(jq -r '.reseamCliVersion // empty' "$OUTFILE.manifest")"
+      log "  last release $last_tag built with anddea=$LAST_ANDDEA morphe=$LAST_MORPHE morphe-cli=$LAST_CLI reseam=$LAST_RESEAM"
+      # A manifest without reseamCliVersion is a pre-Reseam build: rebuild even
+      # when the version strings happen to match.
       if [ "$LAST_ANDDEA" = "$ANDDEA_VERSION" ] && [ "$LAST_MORPHE" = "$MORPHE_VERSION" ] \
-         && [ "$LAST_VANTAGE" = "$VANTAGE_PATCHES_VERSION" ]; then
+         && [ -n "$LAST_RESEAM" ]; then
         NEEDS_BUILD="false"
       fi
     else
@@ -110,11 +114,9 @@ fi
 # ---- emit ----------------------------------------------------------------
 {
   echo "ANDDEA_VERSION=$ANDDEA_VERSION"
-  echo "ANDDEA_MPP_URL=$ANDDEA_MPP_URL"
+  echo "ANDDEA_BUNDLE_URL=$ANDDEA_BUNDLE_URL"
   echo "MORPHE_VERSION=$MORPHE_VERSION"
   echo "MORPHE_MPP_URL=$MORPHE_MPP_URL"
-  echo "VANTAGE_PATCHES_VERSION=$VANTAGE_PATCHES_VERSION"
-  echo "VANTAGE_PATCHES_MPP_URL=$VANTAGE_PATCHES_MPP_URL"
   echo "MORPHE_CLI_LAST_GOOD=$LAST_CLI"
   echo "NEEDS_BUILD=$NEEDS_BUILD"
 } > "$OUTFILE"

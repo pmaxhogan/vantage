@@ -532,6 +532,7 @@ different sets and aren't listed here.
 | Return YouTube Username | Shows original @handles instead of display names. |
 | Remove background playback restrictions | Allows background and PiP playback for everything. |
 | DeArrow | Swaps clickbait thumbnails and titles for crowd-sourced DeArrow ones (thumbnails can use still frames instead). |
+| AI titles for DeArrow | Optional and off by default: for a video DeArrow has no title for, shows a title written from the captions by a [retitle](https://github.com/pmaxhogan/retitle) server you run or were invited to, marked with a star. Set the server address and token under Settings > Vantage > DeArrow. These titles are never submitted to DeArrow. |
 | Sanitize sharing links | Strips tracking params like `si=` from shared links. |
 | Set transcript cookies | Fixes transcript and caption retrieval used by other features. |
 

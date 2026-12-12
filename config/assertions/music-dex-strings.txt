@@ -1,6 +1,6 @@
 # Strings the Vantage Music build's dex must contain.
 #
-# The three Vantage-only Music patches live in the anddea fork's bundle and their
+# The Vantage-only Music patches live in the anddea fork's bundle and their
 # extension classes call anddea's spoof code directly, so an upstream rename
 # there breaks the fork's build, not this one. What is left to check here:
 # - the Vantage extension classes are in the APK at all (the hooks call them)
@@ -8,6 +8,7 @@
 #   reflection on YouTube Music's own classes at runtime. A rename would not
 #   fail the patch step - the app would quietly go back to "This video is not
 #   available".
+Lapp/vantage/extension/music/CutOffDownload;
 Lapp/vantage/extension/music/KeepPlayback;
 Lapp/vantage/extension/music/LongTrackSeekButtons;
 Lapp/vantage/extension/music/UnplayableOverride;

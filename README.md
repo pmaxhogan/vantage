@@ -55,7 +55,7 @@ works the same way with its own `postbox-v...` releases.
 |---|---|---|---|---|
 | Vantage | YouTube | `app.vantage.youtube` | Vantage | anddea fork (Reseam bundle), 24-patch curated set |
 | Vantage Alt | YouTube | `app.vantage.youtube.alt` | Vantage Alt | anddea fork, same 24-patch set as Vantage |
-| Vantage Music | YouTube Music | `app.vantage.youtube.music` | Vantage Music | anddea fork, recommended set, plus the fork's own `Keep playback on activity destroy`, `Play videos Music marks unavailable` and `Seek buttons for long tracks` |
+| Vantage Music | YouTube Music | `app.vantage.youtube.music` | Vantage Music | anddea fork, recommended set, plus the fork's own `Keep playback on activity destroy`, `Play videos Music marks unavailable`, `Seek buttons for long tracks` and `Stream past cut-off downloads` |
 | Vantage M | YouTube | `app.vantage.youtube.morphe` | Vantage M | Morphe official, default set |
 
 Vantage Alt is the same build as Vantage, identical patch set and options, with a
@@ -74,13 +74,19 @@ is RSA, so `patch-reseam.sh` lets the CLI sign with a throwaway key and then
 re-signs with the Vantage keystore (a BouncyCastle BKS file) through `apksigner`; the certificate pin in
 `assert.sh` checks the result.
 
-Vantage Music carries three patches that upstream anddea does not have. They live
+Vantage Music carries four patches that upstream anddea does not have. They live
 in the fork (they were a separate bundle, vantage-patches, while anddea was a
 Morphe bundle). One is `Keep playback on activity destroy`. When Android reclaims memory it can destroy
 the Music screen while a track is playing in the background, and stock YouTube
 Music reacts by stopping the player and dropping its playback service, so the
 next memory sweep kills it. The patch keeps the player running through a
 system-initiated destroy; closing the app yourself still stops playback.
+
+`Stream past cut-off downloads` is for a song whose download ended early. Stock YouTube
+Music stops with an error each time it reaches the end of the saved part, even when
+online. The patch streams the rest, and removes the incomplete download so the song can be
+saved again. It removes nothing while offline, and a song that is in a downloaded album or
+playlist keeps its file.
 
 Vantage M is a Morphe-based YouTube build with two gaps versus Vantage: no comment
 hiding and no Return YouTube Username. It has its own package so it can sit

@@ -10,3 +10,4 @@ Settings for YouTube Music
 Keep playback on activity destroy
 Play videos Music marks unavailable
 Seek buttons for long tracks
+Stream past cut-off downloads

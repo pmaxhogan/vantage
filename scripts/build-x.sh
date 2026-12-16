@@ -196,7 +196,11 @@ if [ -n "$DO_RELEASE" ]; then
     echo "Package is com.twitter.android, so it replaces a stock X install."
     echo "pairip (X's Play-integrity anti-tamper) is not removed."
   } > "$notes"
-  assets=("${OUTAPKS[@]}" "$MANIFEST")
+  # Every release track carries the Obtainium onboarding config (stack standard
+  # android.obtainium), not just the YouTube one, so any release page imports.
+  cp "$VANTAGE_ROOT/obtainium-config.json" "$OUTDIR/" \
+    || die "obtainium-config.json not found at the repo root"
+  assets=("${OUTAPKS[@]}" "$MANIFEST" "$OUTDIR/obtainium-config.json")
   if gh release view "$TAG" -R "$GH_REPO" >/dev/null 2>&1; then
     log "release $TAG exists - updating in place (clobber assets + notes)"
     retry 4 gh release edit "$TAG" -R "$GH_REPO" --prerelease=false --latest=false \

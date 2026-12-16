@@ -57,6 +57,11 @@ jobs:
           (cd "$out" && python3 "$GITHUB_WORKSPACE/scripts/gen-obtainium-config.py")
           jq empty "$out/obtainium-config.json"
 
+      # The README's one-tap Obtainium badges are generated from
+      # obtainium-config.json (stack standard android.obtainium); fail on drift.
+      - name: obtainium badges match the config
+        run: node scripts/obtainium-badges.mjs --check
+
       # The stock-APK resolvers only work while curl_cffi's Chrome profile gets
       # past APKMirror's bot check from a runner IP, and nothing else in CI
       # touches the network. A Dependabot bump of curl_cffi once auto-merged

@@ -24,7 +24,7 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           ls "$ANDROID_HOME/build-tools" 2>/dev/null | tail -1 || true
           jq --version; command -v aapt aapt2 apksigner || true
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       # Check whether curl_cffi (Chrome TLS impersonation) gets past Cloudflare
       # from a GitHub runner IP. Downloads to /tmp, so the cache is untouched.

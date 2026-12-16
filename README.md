@@ -761,9 +761,9 @@ fallback in case that ever changes, not because it works today.
 .github/workflows/build-x.yml      cron + dispatch(force); runs build-x.sh; X release (x-v*)
 .github/workflows/build-claude.yml cron + dispatch(force); runs build-claude.sh; Claude release (claude-v*)
 .github/workflows/build-postbox.yml push (Postbox paths) + piko-release dispatch + manual; runs build-postbox.sh; Postbox release (postbox-v*)
-.github/workflows/ci.yml           secret-free PR/push checks (shellcheck, bash -n, py_compile, jq, generator dry run)
+.github/workflows/ci.yml           secret-free PR/push checks (shellcheck, bash -n, black, pytest, jq, generator dry run, badges)
 .github/workflows/dependabot-auto-merge.yml  after CI is green: squash-merge minor/patch bot PRs, hold majors
-.github/dependabot.yml             weekly: github-actions + pip
+.github/dependabot.yml             weekly: github-actions + uv
 scripts/
   lib.sh                      shared helpers (logging, keystore, SDK-tool finder, sha256, versions)
   resolve-versions.sh         upstream versions + skip decision (state = latest Release)
@@ -793,7 +793,8 @@ config/
   icon/                       custom icon sets per variant
   settings/                   golden RVX settings (optional reset files)
 obtainium-config.json         one-tap Obtainium onboarding (MicroG-RE + 4 Vantage apps + Postbox + 3 Claude clones)
-requirements.txt              Python deps the workflows pip-install (curl_cffi), so Dependabot can see them
+pyproject.toml, uv.lock       Python deps (curl_cffi for the workflows; black + pytest for CI), via uv
+tests/                        pytest: obtainium-config.json matches its generator
 .claude/CLAUDE.md             notes for agents working in this repo (Postbox pipeline, traps)
 keystore/                     README only; the key lives in the VANTAGE_KEYSTORE_B64 secret
 ```
@@ -801,7 +802,8 @@ keystore/                     README only; the key lives in the VANTAGE_KEYSTORE
 ## Local build
 
 ```bash
-# needs java 21+, gh (authenticated), jq, curl, python3 + curl_cffi; Android SDK for the guards
+# needs java 21+, gh (authenticated), jq, curl, uv; Android SDK for the guards
+uv sync && export PATH="$PWD/.venv/bin:$PATH"   # python3 with curl_cffi for the resolvers
 export VANTAGE_REPO=<owner>/vantage
 export VANTAGE_KEYSTORE_FILE=/secure/vantage.keystore
 export VANTAGE_KEYSTORE_PASS=...

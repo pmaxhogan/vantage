@@ -18,6 +18,7 @@ we only pick the right row and fetch it.
 
 Exit 0 on a written file, non-zero otherwise (with a reason on stderr).
 """
+
 import re
 import sys
 
@@ -60,7 +61,9 @@ def pick_variant(html_text, want_arch, fmt="apk"):
     bundle); fmt="apkm" wants the split BUNDLE row (X ships bundle-only). Rows are
     the release page's download table rows."""
     aliases = ARCH_ALIASES.get(want_arch, (want_arch,))
-    for row in re.findall(r'<div class="table-row[^"]*">.*?</div>\s*</div>', html_text, re.S):
+    for row in re.findall(
+        r'<div class="table-row[^"]*">.*?</div>\s*</div>', html_text, re.S
+    ):
         m = re.search(r'href="(/apk/[^"]*-android-apk-download/)"', row)
         if not m:
             continue
@@ -106,7 +109,9 @@ def main():
 
     vpath = pick_variant(r.text, arch, fmt)
     if not vpath:
-        log(f"no {'BUNDLE' if fmt == 'apkm' else 'type=APK'} variant matching arch={arch} on the release page")
+        log(
+            f"no {'BUNDLE' if fmt == 'apkm' else 'type=APK'} variant matching arch={arch} on the release page"
+        )
         return 1
     log("variant", vpath)
 

@@ -54,11 +54,15 @@ jobs:
           ls "$ANDROID_HOME/build-tools" 2>/dev/null | tail -3 || true
           jq --version
 
+      - uses: astral-sh/setup-uv@v10
+
       - name: Install curl_cffi (apkcombo/uptodown download)
         run: |
-          python3 -m pip install --quiet --user -r requirements.txt \
-            || python3 -m pip install --quiet --break-system-packages -r requirements.txt \
-            || python3 -m pip install --quiet -r requirements.txt
+          # Locked deps (pyproject.toml + uv.lock) into .venv, first on PATH so the
+          # scripts' plain python3 calls pick up curl_cffi.
+          uv sync --locked --no-dev
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          export PATH="$PWD/.venv/bin:$PATH"
           python3 -c "import curl_cffi; print('curl_cffi', curl_cffi.__version__)"
 
       - name: Build Claude clones (resolve, skip-if-unchanged, download+merge, patch, assert, release)

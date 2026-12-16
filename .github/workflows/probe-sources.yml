@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       curl_cffi_version:
-        description: "curl_cffi version to probe with (empty = the requirements.txt pin)"
+        description: "curl_cffi version to probe with (empty = the uv.lock pin)"
         type: string
         default: ""
 
@@ -24,19 +24,22 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           ls "$ANDROID_HOME/build-tools" 2>/dev/null | tail -1 || true
           jq --version; command -v aapt aapt2 apksigner || true
+      - uses: astral-sh/setup-uv@v10
+
       # Check whether curl_cffi (Chrome TLS impersonation) gets past Cloudflare
       # from a GitHub runner IP. Downloads to /tmp, so the cache is untouched.
       - name: Probe curl_cffi (APKMirror + APKPure) from datacenter IP
         env:
           CURL_CFFI_VERSION: ${{ inputs.curl_cffi_version }}
         run: |
-          python3 -m pip install --quiet --user -r requirements.txt \
-            || python3 -m pip install --quiet --break-system-packages -r requirements.txt \
-            || python3 -m pip install --quiet -r requirements.txt
+          # Locked deps (pyproject.toml + uv.lock) into .venv, first on PATH so the
+          # scripts' plain python3 calls pick up curl_cffi.
+          uv sync --locked --no-dev
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          export PATH="$PWD/.venv/bin:$PATH"
           # Optional override, to tell a curl_cffi regression from an IP block.
           if [ -n "$CURL_CFFI_VERSION" ]; then
-            python3 -m pip install --quiet --user "curl_cffi==$CURL_CFFI_VERSION" \
-              || python3 -m pip install --quiet --break-system-packages "curl_cffi==$CURL_CFFI_VERSION"
+            uv pip install --quiet --python .venv/bin/python "curl_cffi==$CURL_CFFI_VERSION"
           fi
           python3 -c "import curl_cffi; print('curl_cffi', curl_cffi.__version__)"
           for src in apkmirror apkpure; do

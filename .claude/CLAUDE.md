@@ -156,8 +156,9 @@ Prove it fired, do not infer it:
 
 ## Dependabot and CI
 
-- Weekly (Monday) on all three repos: vantage (github-actions + pip via
-  `requirements.txt`, which now holds `curl_cffi` for the workflows), the piko fork
+- Weekly (Monday) on all three repos: vantage (github-actions + uv via
+  `pyproject.toml` / `uv.lock`, which hold `curl_cffi` for the workflows plus
+  black/pytest; workflows run `uv sync --locked` and put `.venv/bin` on PATH), the piko fork
   (github-actions + gradle, targeting main), `vantage-patches` (github-actions + gradle).
 - Auto-merge is a `workflow_run` job that runs after the PR CI finishes green: workflow
   `CI` in vantage and vantage-patches, `Vantage CI` in the fork. Minor and patch updates

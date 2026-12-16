@@ -31,8 +31,21 @@ jobs:
             bash -n "$f"
           done
 
-      - name: python syntax
-        run: python3 -m py_compile scripts/*.py
+      # Python toolchain (stack standard test.python-black-pytest-uv): locked deps,
+      # black formatting, pytest (which also checks obtainium-config.json against
+      # its generator).
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+
+      - name: uv sync
+        run: uv sync --locked
+
+      - name: black
+        run: uv run black --check .
+
+      - name: pytest
+        run: uv run pytest --cov --cov-report=term
 
       - name: JSON configs parse
         run: |
@@ -66,22 +79,20 @@ jobs:
       # past APKMirror's bot check from a runner IP, and nothing else in CI
       # touches the network. A Dependabot bump of curl_cffi once auto-merged
       # green and then broke every nightly that needed a new stock APK
-      # (0.16.3 -> 0.17.0, 2026-12). So when requirements.txt or a resolver
+      # (0.16.3 -> 0.17.0, 2026-12). So when pyproject.toml, uv.lock or a resolver
       # changes, fetch one APKMirror release page with the pinned version and
       # fail on anything but 200. Skipped otherwise, so an unrelated push never
       # goes red because a mirror had a bad minute.
       - name: Stock-APK resolver check (only when curl_cffi or a resolver changed)
         run: |
           set -euo pipefail
-          changed="$(git diff --name-only HEAD^ HEAD -- requirements.txt 'scripts/*-dl.py')"
+          changed="$(git diff --name-only HEAD^ HEAD -- pyproject.toml uv.lock 'scripts/*-dl.py')"
           if [ -z "$changed" ]; then
-            echo "requirements.txt and the resolvers are unchanged - skipping."
+            echo "pyproject.toml, uv.lock and the resolvers are unchanged - skipping."
             exit 0
           fi
           echo "changed: $changed"
-          python3 -m pip install --quiet --user -r requirements.txt \
-            || python3 -m pip install --quiet --break-system-packages -r requirements.txt
-          python3 - <<'PY'
+          uv run python - <<'PY'
           import sys
           import curl_cffi
           from curl_cffi import requests

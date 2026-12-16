@@ -39,3 +39,10 @@ config/**/vt/
 
 # local test account creds, never committed
 .env.local
+
+# Python: uv venv and test/coverage output
+.venv/
+__pycache__/
+.coverage
+coverage.xml
+.pytest_cache/

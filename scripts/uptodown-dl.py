@@ -22,6 +22,7 @@ applies here, this resolver uses it automatically.
 
 Exit 0 on a written file, non-zero otherwise (reason on stderr).
 """
+
 import re
 import sys
 
@@ -77,7 +78,9 @@ def main():
 
     file_id = find_file_id(r.text, ver)
     if not file_id:
-        log(f"version {ver} not found on the versions page (sparse history or already rotated off)")
+        log(
+            f"version {ver} not found on the versions page (sparse history or already rotated off)"
+        )
         return 1
     log("file id", file_id)
 
@@ -97,9 +100,16 @@ def main():
     # no Turnstile round trip. Try it before giving up.
     du = re.search(r'data-url="([^"]+)"', btn)
     due = re.search(r'data-url-ext="([^"]+)"', btn)
-    direct = due.group(1) if due else (("https://dw.uptodown.com/dwn/" + du.group(1)) if du else None)
+    direct = (
+        due.group(1)
+        if due
+        else (("https://dw.uptodown.com/dwn/" + du.group(1)) if du else None)
+    )
     if direct:
-        log("direct link found on the button (no Turnstile needed)", direct.split("?")[0])
+        log(
+            "direct link found on the button (no Turnstile needed)",
+            direct.split("?")[0],
+        )
         d = s.get(direct, headers={"Referer": dlpage})
         if d.status_code == 200 and d.content:
             with open(out, "wb") as fh:
@@ -111,7 +121,9 @@ def main():
     # The real path: /ajax/app/<appId>/file/<fileId>/download-url needs a
     # solved Cloudflare Turnstile token (see module docstring) - not attempted
     # here. Fail cleanly so the caller falls through to the next source.
-    log("download gated behind Cloudflare Turnstile - no ungated link on this page, giving up")
+    log(
+        "download gated behind Cloudflare Turnstile - no ungated link on this page, giving up"
+    )
     return 1
 
 

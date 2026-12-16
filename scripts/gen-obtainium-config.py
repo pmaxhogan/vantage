@@ -1,7 +1,8 @@
 import json
 
 VANTAGE_URL = "https://github.com/pmaxhogan/vantage"
-MICROG_URL  = "https://github.com/MorpheApp/MicroG-RE"
+MICROG_URL = "https://github.com/MorpheApp/MicroG-RE"
+
 
 def app(app_id, name, author, url, addl):
     # additionalSettings is stored as a JSON-encoded string (Obtainium schema).
@@ -26,6 +27,7 @@ def app(app_id, name, author, url, addl):
         "pendingRepoRenameUrl": None,
     }
 
+
 # Vantage GitHub-source settings: date-tagged multi-APK release -> key updates off
 # the release DATE (releaseDateAsVersion), arch filter OFF, one APK via regex.
 def vantage_addl(regex):
@@ -49,6 +51,7 @@ def vantage_addl(regex):
         "appName": "",
         "appAuthor": "",
     }
+
 
 # MicroG-RE: normal semver releases -> standard versionName detection, arch
 # filter OFF, one APK via regex. The regex is anchored to the universal APK
@@ -76,24 +79,48 @@ microg_addl = {
 }
 
 apps = [
-    app("app.vantage.youtube", "Vantage", "pmaxhogan", VANTAGE_URL,
-        vantage_addl(r"vantage-youtube-.*-anddea\.apk")),
-    app("app.vantage.youtube.alt", "Vantage Alt", "pmaxhogan", VANTAGE_URL,
-        vantage_addl(r"vantage-youtube-.*-alt\.apk")),
-    app("app.vantage.youtube.music", "Vantage Music", "pmaxhogan", VANTAGE_URL,
-        vantage_addl(r"vantage-music-.*\.apk")),
+    app(
+        "app.vantage.youtube",
+        "Vantage",
+        "pmaxhogan",
+        VANTAGE_URL,
+        vantage_addl(r"vantage-youtube-.*-anddea\.apk"),
+    ),
+    app(
+        "app.vantage.youtube.alt",
+        "Vantage Alt",
+        "pmaxhogan",
+        VANTAGE_URL,
+        vantage_addl(r"vantage-youtube-.*-alt\.apk"),
+    ),
+    app(
+        "app.vantage.youtube.music",
+        "Vantage Music",
+        "pmaxhogan",
+        VANTAGE_URL,
+        vantage_addl(r"vantage-music-.*\.apk"),
+    ),
     # Vantage X ships on its own "x-v..." release cadence in the same repo, so the
     # newest release often has no vantage-x APK; fallbackToOlderReleases (on in
     # vantage_addl) walks back to the last X one.
-    app("com.twitter.android", "Vantage X", "pmaxhogan", VANTAGE_URL,
-        vantage_addl(r"vantage-x-.*-max2h\.apk")),
+    app(
+        "com.twitter.android",
+        "Vantage X",
+        "pmaxhogan",
+        VANTAGE_URL,
+        vantage_addl(r"vantage-x-.*-max2h\.apk"),
+    ),
     # Postbox (patched Instagram) also ships on its own "postbox-v..." release
     # cadence, so the same fallbackToOlderReleases walk-back applies. The Obtainium
     # app id is the clone's package, not com.instagram.android.
-    app("app.vantage.postbox", "Postbox", "pmaxhogan", VANTAGE_URL,
-        vantage_addl(r"postbox-.*\.apk")),
-    app("app.revanced.android.gms", "MicroG-RE", "MorpheApp", MICROG_URL,
-        microg_addl),
+    app(
+        "app.vantage.postbox",
+        "Postbox",
+        "pmaxhogan",
+        VANTAGE_URL,
+        vantage_addl(r"postbox-.*\.apk"),
+    ),
+    app("app.revanced.android.gms", "MicroG-RE", "MorpheApp", MICROG_URL, microg_addl),
     # Claude clones: several accounts signed in at once. Each is a renamed,
     # recolored copy of Claude with its own package id, so they install side by
     # side with the original app and with each other. They ship on their own
@@ -101,12 +128,27 @@ apps = [
     # fallbackToOlderReleases walks back to the last claude-v release. The
     # Obtainium app id is the clone's real package - not the original app's -
     # since that's what has to match what's actually installed on the device.
-    app("com.anthropic.claude.two", "Claude 2", "pmaxhogan", VANTAGE_URL,
-        vantage_addl(r"claude-2-.*\.apk")),
-    app("com.anthropic.claude.three", "Claude 3", "pmaxhogan", VANTAGE_URL,
-        vantage_addl(r"claude-3-.*\.apk")),
-    app("com.anthropic.claude.four", "Claude 4", "pmaxhogan", VANTAGE_URL,
-        vantage_addl(r"claude-4-.*\.apk")),
+    app(
+        "com.anthropic.claude.two",
+        "Claude 2",
+        "pmaxhogan",
+        VANTAGE_URL,
+        vantage_addl(r"claude-2-.*\.apk"),
+    ),
+    app(
+        "com.anthropic.claude.three",
+        "Claude 3",
+        "pmaxhogan",
+        VANTAGE_URL,
+        vantage_addl(r"claude-3-.*\.apk"),
+    ),
+    app(
+        "com.anthropic.claude.four",
+        "Claude 4",
+        "pmaxhogan",
+        VANTAGE_URL,
+        vantage_addl(r"claude-4-.*\.apk"),
+    ),
 ]
 
 config = {"apps": apps}

@@ -13,6 +13,7 @@ download-apk.sh's gate verifies Google signature / single-APK / package+version.
 
 Exit 0 on a written file, non-zero otherwise (reason on stderr).
 """
+
 import html
 import re
 import sys

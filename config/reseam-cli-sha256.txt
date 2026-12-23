@@ -5,3 +5,4 @@
 # no checksums: a line is "this is the file that was looked at", nothing more.
 1.4.1 5c41971eb1a3fe9abdab2dfac3de2fa90d19756bfe0899f0f8749771835a2af0
 1.6.0 651164270f2f1c0a1a4469e8c25b2b407ea6613ae1d1de84c620d42d84aba415
+1.7.0 b109d62044c0353e147fc077bd82301ee71b24cd2f1d444cdf511940db627995

@@ -12,7 +12,7 @@
             "Clone app": {
                 "enabled": true,
                 "options": {
-                    "packageName": "app.vantage.youtube.morphe",
+                    "packageName": "app.morphe.vantage.youtube",
                     "updatePermissions": false,
                     "updateProviders": false
                 }
@@ -209,7 +209,7 @@
             "Check watch history domain name resolution": {
                 "enabled": true
             },
-            "GmsCore support": {
+            "MicroG support": {
                 "enabled": true
             },
             "Bypass link redirects": {

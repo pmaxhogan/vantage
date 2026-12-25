@@ -117,8 +117,7 @@ install is already configured with nothing to import in-app. A nightly workflow
 keeps the fork current with anddea. Patching runs through
 [morphe-cli](https://github.com/MorpheApp/morphe-cli), and the Vantage M variant
 builds from the official [morphe-patches](https://github.com/MorpheApp/morphe-patches)
-set, held at 2.7.0 for now (2.8.0 would change the app's package name; see
-`scripts/resolve-versions.sh`). Target versions auto-resolve to the newest in the top compatibility tier,
+set. Target versions auto-resolve to the newest in the top compatibility tier,
 currently YouTube 20.51.39 and YouTube Music 9.15.51.
 
 ## Vantage X (Twitter/X)

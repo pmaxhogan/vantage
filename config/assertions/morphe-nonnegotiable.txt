@@ -9,9 +9,14 @@
 # Note: "Change package name" was renamed to "Clone app" in morphe-patches
 # 1.39.0 (MorpheApp/morphe-patches#2347). Same patch, same option keys
 # (packageName/updatePermissions/updateProviders), but it now defaults to
-# disabled - so a stale name here means it is silently skipped and "GmsCore
+# disabled - so a stale name here means it is silently skipped and "MicroG
 # support" renames the package to its own fallback (app.morphe.android.youtube),
-# breaking in-place updates for everyone on app.vantage.youtube.morphe.
+# breaking in-place updates for everyone on app.morphe.vantage.youtube.
+#
+# Note: morphe-patches 2.8.0 renamed "GmsCore support" to "MicroG support",
+# moved it to MicroG 8 (app.morphe.android.gms) and prefixes "app.morphe." onto
+# any clone package name that lacks it, so the packageName option must keep that
+# prefix (assert.sh checks the built package).
 #
 # Note: "Alternative thumbnails" was renamed to "DeArrow" in morphe-patches
 # 1.46.0 (MorpheApp/morphe-patches#3447), which also added crowdsourced titles.
@@ -25,4 +30,4 @@ Change start page
 Remove background playback restrictions
 Custom branding
 Clone app
-GmsCore support
+MicroG support

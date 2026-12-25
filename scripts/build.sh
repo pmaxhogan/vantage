@@ -149,7 +149,7 @@ build_variant "music" "$ANDDEA_RESEAM" "$VANTAGE_ROOT/config/reseam/music.json" 
 
 build_variant "morphe" "$MORPHE_MPP" "$VANTAGE_ROOT/config/morphe-youtube-options.json" \
   "$YT_PACKAGE" "$YT_ARCH" "$MORPHE_YT_VER" "vantage-youtube-${MORPHE_YT_VER}-morphe.apk" \
-  "app.vantage.youtube.morphe" "Vantage M" "" "" \
+  "app.morphe.vantage.youtube" "Vantage M" "" "" \
   "$A/morphe-nonnegotiable.txt" "$A/morphe-inert-allowlist.txt" "" "40"
 
 # ---- manifest -------------------------------------------------------------

@@ -60,9 +60,22 @@ else
 fi
 log "  anddea = $ANDDEA_VERSION"
 
-# ---- morphe patches: latest stable release --------------------------------
-log "Resolving morphe stable release from $MORPHE_PATCHES_REPO ..."
-morphe_json="$(gh api "repos/$MORPHE_PATCHES_REPO/releases/latest")"
+# ---- morphe patches: latest stable release, or the pinned one -------------
+# Held at 2.7.0 (2026-12-25). morphe-patches 2.8.0 renames "GmsCore support" to
+# "MicroG support", needs MicroG-RE 8 (package app.morphe.android.gms) and forces
+# an "app.morphe." prefix onto the clone's package, so app.vantage.youtube.morphe
+# could no longer be updated in place. Unpinning is a migration (new package,
+# reinstall), not a version bump. MORPHE_PATCHES_VERSION_PIN= (empty) in the env
+# takes the latest stable release. Kept here, not in config/build.env: a push
+# touching build.env releases Postbox.
+MORPHE_PATCHES_VERSION_PIN="${MORPHE_PATCHES_VERSION_PIN-2.7.0}"
+if [ -n "${MORPHE_PATCHES_VERSION_PIN:-}" ]; then
+  log "Resolving pinned morphe release $MORPHE_PATCHES_VERSION_PIN from $MORPHE_PATCHES_REPO ..."
+  morphe_json="$(gh api "repos/$MORPHE_PATCHES_REPO/releases/tags/v$MORPHE_PATCHES_VERSION_PIN")"
+else
+  log "Resolving morphe stable release from $MORPHE_PATCHES_REPO ..."
+  morphe_json="$(gh api "repos/$MORPHE_PATCHES_REPO/releases/latest")"
+fi
 MORPHE_VERSION="$(jq -r '.tag_name' <<<"$morphe_json" | sed 's/^v//')"
 MORPHE_MPP_URL="$(jq -r '.assets[] | select(.name|endswith(".mpp")) | .browser_download_url' <<<"$morphe_json" | head -1)"
 [ -n "$MORPHE_MPP_URL" ] || die "no .mpp asset on morphe release $MORPHE_VERSION"

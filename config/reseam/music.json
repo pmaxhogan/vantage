@@ -69,7 +69,7 @@
       "applyToAll": true
     },
     "GmsCore support": {
-      "gmsCoreVendorGroupId": "app.revanced",
+      "gmsCoreVendorGroupId": "app.morphe",
       "checkGmsCore": true,
       "disableCoreServices": false,
       "packageNameYouTube": "app.vantage.youtube",

@@ -101,10 +101,10 @@
       "pendingRepoRenameUrl": null
     },
     {
-      "id": "app.revanced.android.gms",
+      "id": "app.morphe.android.gms",
       "url": "https://github.com/MorpheApp/MicroG-RE",
       "author": "MorpheApp",
-      "name": "MicroG-RE",
+      "name": "Morphe MicroG",
       "installedVersion": null,
       "latestVersion": null,
       "apkUrls": "[]",

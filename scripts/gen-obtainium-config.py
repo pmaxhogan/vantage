@@ -53,10 +53,11 @@ def vantage_addl(regex):
     }
 
 
-# MicroG-RE: normal semver releases -> standard versionName detection, arch
+# Morphe MicroG (the MicroG-RE repo): normal semver releases -> standard versionName detection, arch
 # filter OFF, one APK via regex. The regex is anchored to the universal APK
 # (microg-<ver>.apk): the release also carries per-ABI splits, and the 32-bit one
-# breaks stream fetching on a 64-bit phone.
+# breaks stream fetching on a 64-bit phone. 8.0.0 changed the package from
+# app.revanced.android.gms to app.morphe.android.gms, which the builds call.
 microg_addl = {
     "includePrereleases": False,
     "fallbackToOlderReleases": True,
@@ -120,7 +121,9 @@ apps = [
         VANTAGE_URL,
         vantage_addl(r"postbox-.*\.apk"),
     ),
-    app("app.revanced.android.gms", "MicroG-RE", "MorpheApp", MICROG_URL, microg_addl),
+    app(
+        "app.morphe.android.gms", "Morphe MicroG", "MorpheApp", MICROG_URL, microg_addl
+    ),
     # Claude clones: several accounts signed in at once. Each is a renamed,
     # recolored copy of Claude with its own package id, so they install side by
     # side with the original app and with each other. They ship on their own

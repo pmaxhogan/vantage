@@ -6,8 +6,8 @@
 Vantage builds patched YouTube, YouTube Music, and Twitter/X APKs, signs them with
 a stable key, and publishes them as GitHub Releases. [Obtainium](https://github.com/ImranR98/Obtainium)
 installs them and keeps them updated. The YouTube variants need
-[MicroG-RE](https://github.com/MorpheApp/MicroG-RE) on the phone, an unrooted
-replacement for Google Play Services, and the bundled config installs it for you.
+[Morphe MicroG](https://github.com/MorpheApp/MicroG-RE) 8 or newer on the phone, an
+unrooted replacement for Google Play Services, and the bundled config sets it up.
 It also builds Claude clones - renamed, recolored copies of the Claude Android
 app for several accounts signed in at once (see [Claude clones](#claude-clones)).
 And it builds Postbox, a locked-down Instagram for talking to friends without the
@@ -16,7 +16,7 @@ feed (see [Postbox](#postbox-instagram)).
 ## Install
 
 Each release ships an `obtainium-config.json` that sets up nine apps in one
-import: MicroG-RE, the four Vantage apps (Vantage, Vantage Alt, Vantage Music,
+import: Morphe MicroG, the four Vantage apps (Vantage, Vantage Alt, Vantage Music,
 Vantage X), Postbox, and the three Claude clones (Claude 2, Claude 3, Claude 4),
 each already configured with the right APK filter and update settings.
 
@@ -27,12 +27,12 @@ each already configured with the right APK filter and update settings.
    [latest release](https://github.com/pmaxhogan/vantage/releases/latest) (every
    release carries it), then in Obtainium open the menu, choose Import/Export,
    then Import from file, and pick it.
-3. Install MicroG-RE first, since the YouTube-family Vantage apps need it at
+3. Install Morphe MicroG first, since the YouTube-family Vantage apps need it at
    runtime. Then install whichever Vantage apps you want. Vantage X needs no
-   MicroG-RE, but it does replace a stock X install (see below). Postbox needs
-   no MicroG-RE and installs next to stock Instagram; it has one manual step
+   MicroG, but it does replace a stock X install (see below). Postbox needs
+   no MicroG and installs next to stock Instagram; it has one manual step
    after install so Instagram links open in it (see [Postbox](#postbox-instagram)).
-   The Claude clones need no MicroG-RE either, and the first install of each is
+   The Claude clones need no MicroG either, and the first install of each is
    manual (see [Claude clones](#claude-clones)).
 
 <!-- obtainium-badges:start -->
@@ -45,7 +45,7 @@ each already configured with the right APK filter and update settings.
 | Vantage Music | <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.vantage.youtube.music%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fpmaxhogan%2Fvantage%22%2C%22author%22%3A%22pmaxhogan%22%2C%22name%22%3A%22Vantage%20Music%22%2C%22installedVersion%22%3Anull%2C%22latestVersion%22%3Anull%2C%22apkUrls%22%3A%22%5B%5D%22%2C%22otherAssetUrls%22%3A%22%5B%5D%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3A%20false%2C%20%5C%22fallbackToOlderReleases%5C%22%3A%20true%2C%20%5C%22filterReleaseTitlesByRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22filterReleaseNotesByRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22verifyLatestTag%5C%22%3A%20false%2C%20%5C%22sortMethodChoice%5C%22%3A%20%5C%22date%5C%22%2C%20%5C%22useLatestAssetDateAsReleaseDate%5C%22%3A%20false%2C%20%5C%22trackOnly%5C%22%3A%20false%2C%20%5C%22versionExtractionRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22matchGroupToUse%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22versionDetection%5C%22%3A%20false%2C%20%5C%22releaseDateAsVersion%5C%22%3A%20true%2C%20%5C%22useVersionCodeAsOSVersion%5C%22%3A%20false%2C%20%5C%22apkFilterRegEx%5C%22%3A%20%5C%22vantage-music-.*%5C%5C%5C%5C.apk%5C%22%2C%20%5C%22invertAPKFilter%5C%22%3A%20false%2C%20%5C%22autoApkFilterByArch%5C%22%3A%20false%2C%20%5C%22appName%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22appAuthor%5C%22%3A%20%5C%22%5C%22%7D%22%2C%22lastUpdateCheck%22%3Anull%2C%22pinned%22%3Afalse%2C%22categories%22%3A%5B%5D%2C%22releaseDate%22%3Anull%2C%22changeLog%22%3Anull%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%2C%22pendingRepoRenameUrl%22%3Anull%7D"><img src=".github/badge_obtainium.png" alt="Get Vantage Music on Obtainium" height="48"></a> |
 | Vantage X | <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.twitter.android%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fpmaxhogan%2Fvantage%22%2C%22author%22%3A%22pmaxhogan%22%2C%22name%22%3A%22Vantage%20X%22%2C%22installedVersion%22%3Anull%2C%22latestVersion%22%3Anull%2C%22apkUrls%22%3A%22%5B%5D%22%2C%22otherAssetUrls%22%3A%22%5B%5D%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3A%20false%2C%20%5C%22fallbackToOlderReleases%5C%22%3A%20true%2C%20%5C%22filterReleaseTitlesByRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22filterReleaseNotesByRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22verifyLatestTag%5C%22%3A%20false%2C%20%5C%22sortMethodChoice%5C%22%3A%20%5C%22date%5C%22%2C%20%5C%22useLatestAssetDateAsReleaseDate%5C%22%3A%20false%2C%20%5C%22trackOnly%5C%22%3A%20false%2C%20%5C%22versionExtractionRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22matchGroupToUse%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22versionDetection%5C%22%3A%20false%2C%20%5C%22releaseDateAsVersion%5C%22%3A%20true%2C%20%5C%22useVersionCodeAsOSVersion%5C%22%3A%20false%2C%20%5C%22apkFilterRegEx%5C%22%3A%20%5C%22vantage-x-.*-max2h%5C%5C%5C%5C.apk%5C%22%2C%20%5C%22invertAPKFilter%5C%22%3A%20false%2C%20%5C%22autoApkFilterByArch%5C%22%3A%20false%2C%20%5C%22appName%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22appAuthor%5C%22%3A%20%5C%22%5C%22%7D%22%2C%22lastUpdateCheck%22%3Anull%2C%22pinned%22%3Afalse%2C%22categories%22%3A%5B%5D%2C%22releaseDate%22%3Anull%2C%22changeLog%22%3Anull%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%2C%22pendingRepoRenameUrl%22%3Anull%7D"><img src=".github/badge_obtainium.png" alt="Get Vantage X on Obtainium" height="48"></a> |
 | Postbox | <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.vantage.postbox%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fpmaxhogan%2Fvantage%22%2C%22author%22%3A%22pmaxhogan%22%2C%22name%22%3A%22Postbox%22%2C%22installedVersion%22%3Anull%2C%22latestVersion%22%3Anull%2C%22apkUrls%22%3A%22%5B%5D%22%2C%22otherAssetUrls%22%3A%22%5B%5D%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3A%20false%2C%20%5C%22fallbackToOlderReleases%5C%22%3A%20true%2C%20%5C%22filterReleaseTitlesByRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22filterReleaseNotesByRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22verifyLatestTag%5C%22%3A%20false%2C%20%5C%22sortMethodChoice%5C%22%3A%20%5C%22date%5C%22%2C%20%5C%22useLatestAssetDateAsReleaseDate%5C%22%3A%20false%2C%20%5C%22trackOnly%5C%22%3A%20false%2C%20%5C%22versionExtractionRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22matchGroupToUse%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22versionDetection%5C%22%3A%20false%2C%20%5C%22releaseDateAsVersion%5C%22%3A%20true%2C%20%5C%22useVersionCodeAsOSVersion%5C%22%3A%20false%2C%20%5C%22apkFilterRegEx%5C%22%3A%20%5C%22postbox-.*%5C%5C%5C%5C.apk%5C%22%2C%20%5C%22invertAPKFilter%5C%22%3A%20false%2C%20%5C%22autoApkFilterByArch%5C%22%3A%20false%2C%20%5C%22appName%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22appAuthor%5C%22%3A%20%5C%22%5C%22%7D%22%2C%22lastUpdateCheck%22%3Anull%2C%22pinned%22%3Afalse%2C%22categories%22%3A%5B%5D%2C%22releaseDate%22%3Anull%2C%22changeLog%22%3Anull%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%2C%22pendingRepoRenameUrl%22%3Anull%7D"><img src=".github/badge_obtainium.png" alt="Get Postbox on Obtainium" height="48"></a> |
-| MicroG-RE | <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.revanced.android.gms%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FMorpheApp%2FMicroG-RE%22%2C%22author%22%3A%22MorpheApp%22%2C%22name%22%3A%22MicroG-RE%22%2C%22installedVersion%22%3Anull%2C%22latestVersion%22%3Anull%2C%22apkUrls%22%3A%22%5B%5D%22%2C%22otherAssetUrls%22%3A%22%5B%5D%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3A%20false%2C%20%5C%22fallbackToOlderReleases%5C%22%3A%20true%2C%20%5C%22filterReleaseTitlesByRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22filterReleaseNotesByRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22verifyLatestTag%5C%22%3A%20false%2C%20%5C%22sortMethodChoice%5C%22%3A%20%5C%22date%5C%22%2C%20%5C%22useLatestAssetDateAsReleaseDate%5C%22%3A%20false%2C%20%5C%22trackOnly%5C%22%3A%20false%2C%20%5C%22versionExtractionRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22matchGroupToUse%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22versionDetection%5C%22%3A%20true%2C%20%5C%22releaseDateAsVersion%5C%22%3A%20false%2C%20%5C%22useVersionCodeAsOSVersion%5C%22%3A%20false%2C%20%5C%22apkFilterRegEx%5C%22%3A%20%5C%22%5Emicrog-%5B0-9%5D%5B0-9.%5D*(-dev%5C%5C%5C%5C.%5B0-9%5D%2B)%3F%5C%5C%5C%5C.apk%24%5C%22%2C%20%5C%22invertAPKFilter%5C%22%3A%20false%2C%20%5C%22autoApkFilterByArch%5C%22%3A%20false%2C%20%5C%22appName%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22appAuthor%5C%22%3A%20%5C%22%5C%22%7D%22%2C%22lastUpdateCheck%22%3Anull%2C%22pinned%22%3Afalse%2C%22categories%22%3A%5B%5D%2C%22releaseDate%22%3Anull%2C%22changeLog%22%3Anull%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%2C%22pendingRepoRenameUrl%22%3Anull%7D"><img src=".github/badge_obtainium.png" alt="Get MicroG-RE on Obtainium" height="48"></a> |
+| Morphe MicroG | <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.morphe.android.gms%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FMorpheApp%2FMicroG-RE%22%2C%22author%22%3A%22MorpheApp%22%2C%22name%22%3A%22Morphe%20MicroG%22%2C%22installedVersion%22%3Anull%2C%22latestVersion%22%3Anull%2C%22apkUrls%22%3A%22%5B%5D%22%2C%22otherAssetUrls%22%3A%22%5B%5D%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3A%20false%2C%20%5C%22fallbackToOlderReleases%5C%22%3A%20true%2C%20%5C%22filterReleaseTitlesByRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22filterReleaseNotesByRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22verifyLatestTag%5C%22%3A%20false%2C%20%5C%22sortMethodChoice%5C%22%3A%20%5C%22date%5C%22%2C%20%5C%22useLatestAssetDateAsReleaseDate%5C%22%3A%20false%2C%20%5C%22trackOnly%5C%22%3A%20false%2C%20%5C%22versionExtractionRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22matchGroupToUse%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22versionDetection%5C%22%3A%20true%2C%20%5C%22releaseDateAsVersion%5C%22%3A%20false%2C%20%5C%22useVersionCodeAsOSVersion%5C%22%3A%20false%2C%20%5C%22apkFilterRegEx%5C%22%3A%20%5C%22%5Emicrog-%5B0-9%5D%5B0-9.%5D*(-dev%5C%5C%5C%5C.%5B0-9%5D%2B)%3F%5C%5C%5C%5C.apk%24%5C%22%2C%20%5C%22invertAPKFilter%5C%22%3A%20false%2C%20%5C%22autoApkFilterByArch%5C%22%3A%20false%2C%20%5C%22appName%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22appAuthor%5C%22%3A%20%5C%22%5C%22%7D%22%2C%22lastUpdateCheck%22%3Anull%2C%22pinned%22%3Afalse%2C%22categories%22%3A%5B%5D%2C%22releaseDate%22%3Anull%2C%22changeLog%22%3Anull%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%2C%22pendingRepoRenameUrl%22%3Anull%7D"><img src=".github/badge_obtainium.png" alt="Get Morphe MicroG on Obtainium" height="48"></a> |
 | Claude 2 | <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.anthropic.claude.two%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fpmaxhogan%2Fvantage%22%2C%22author%22%3A%22pmaxhogan%22%2C%22name%22%3A%22Claude%202%22%2C%22installedVersion%22%3Anull%2C%22latestVersion%22%3Anull%2C%22apkUrls%22%3A%22%5B%5D%22%2C%22otherAssetUrls%22%3A%22%5B%5D%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3A%20false%2C%20%5C%22fallbackToOlderReleases%5C%22%3A%20true%2C%20%5C%22filterReleaseTitlesByRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22filterReleaseNotesByRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22verifyLatestTag%5C%22%3A%20false%2C%20%5C%22sortMethodChoice%5C%22%3A%20%5C%22date%5C%22%2C%20%5C%22useLatestAssetDateAsReleaseDate%5C%22%3A%20false%2C%20%5C%22trackOnly%5C%22%3A%20false%2C%20%5C%22versionExtractionRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22matchGroupToUse%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22versionDetection%5C%22%3A%20false%2C%20%5C%22releaseDateAsVersion%5C%22%3A%20true%2C%20%5C%22useVersionCodeAsOSVersion%5C%22%3A%20false%2C%20%5C%22apkFilterRegEx%5C%22%3A%20%5C%22claude-2-.*%5C%5C%5C%5C.apk%5C%22%2C%20%5C%22invertAPKFilter%5C%22%3A%20false%2C%20%5C%22autoApkFilterByArch%5C%22%3A%20false%2C%20%5C%22appName%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22appAuthor%5C%22%3A%20%5C%22%5C%22%7D%22%2C%22lastUpdateCheck%22%3Anull%2C%22pinned%22%3Afalse%2C%22categories%22%3A%5B%5D%2C%22releaseDate%22%3Anull%2C%22changeLog%22%3Anull%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%2C%22pendingRepoRenameUrl%22%3Anull%7D"><img src=".github/badge_obtainium.png" alt="Get Claude 2 on Obtainium" height="48"></a> |
 | Claude 3 | <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.anthropic.claude.three%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fpmaxhogan%2Fvantage%22%2C%22author%22%3A%22pmaxhogan%22%2C%22name%22%3A%22Claude%203%22%2C%22installedVersion%22%3Anull%2C%22latestVersion%22%3Anull%2C%22apkUrls%22%3A%22%5B%5D%22%2C%22otherAssetUrls%22%3A%22%5B%5D%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3A%20false%2C%20%5C%22fallbackToOlderReleases%5C%22%3A%20true%2C%20%5C%22filterReleaseTitlesByRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22filterReleaseNotesByRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22verifyLatestTag%5C%22%3A%20false%2C%20%5C%22sortMethodChoice%5C%22%3A%20%5C%22date%5C%22%2C%20%5C%22useLatestAssetDateAsReleaseDate%5C%22%3A%20false%2C%20%5C%22trackOnly%5C%22%3A%20false%2C%20%5C%22versionExtractionRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22matchGroupToUse%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22versionDetection%5C%22%3A%20false%2C%20%5C%22releaseDateAsVersion%5C%22%3A%20true%2C%20%5C%22useVersionCodeAsOSVersion%5C%22%3A%20false%2C%20%5C%22apkFilterRegEx%5C%22%3A%20%5C%22claude-3-.*%5C%5C%5C%5C.apk%5C%22%2C%20%5C%22invertAPKFilter%5C%22%3A%20false%2C%20%5C%22autoApkFilterByArch%5C%22%3A%20false%2C%20%5C%22appName%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22appAuthor%5C%22%3A%20%5C%22%5C%22%7D%22%2C%22lastUpdateCheck%22%3Anull%2C%22pinned%22%3Afalse%2C%22categories%22%3A%5B%5D%2C%22releaseDate%22%3Anull%2C%22changeLog%22%3Anull%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%2C%22pendingRepoRenameUrl%22%3Anull%7D"><img src=".github/badge_obtainium.png" alt="Get Claude 3 on Obtainium" height="48"></a> |
 | Claude 4 | <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.anthropic.claude.four%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fpmaxhogan%2Fvantage%22%2C%22author%22%3A%22pmaxhogan%22%2C%22name%22%3A%22Claude%204%22%2C%22installedVersion%22%3Anull%2C%22latestVersion%22%3Anull%2C%22apkUrls%22%3A%22%5B%5D%22%2C%22otherAssetUrls%22%3A%22%5B%5D%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3A%20false%2C%20%5C%22fallbackToOlderReleases%5C%22%3A%20true%2C%20%5C%22filterReleaseTitlesByRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22filterReleaseNotesByRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22verifyLatestTag%5C%22%3A%20false%2C%20%5C%22sortMethodChoice%5C%22%3A%20%5C%22date%5C%22%2C%20%5C%22useLatestAssetDateAsReleaseDate%5C%22%3A%20false%2C%20%5C%22trackOnly%5C%22%3A%20false%2C%20%5C%22versionExtractionRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22matchGroupToUse%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22versionDetection%5C%22%3A%20false%2C%20%5C%22releaseDateAsVersion%5C%22%3A%20true%2C%20%5C%22useVersionCodeAsOSVersion%5C%22%3A%20false%2C%20%5C%22apkFilterRegEx%5C%22%3A%20%5C%22claude-4-.*%5C%5C%5C%5C.apk%5C%22%2C%20%5C%22invertAPKFilter%5C%22%3A%20false%2C%20%5C%22autoApkFilterByArch%5C%22%3A%20false%2C%20%5C%22appName%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22appAuthor%5C%22%3A%20%5C%22%5C%22%7D%22%2C%22lastUpdateCheck%22%3Anull%2C%22pinned%22%3Afalse%2C%22categories%22%3A%5B%5D%2C%22releaseDate%22%3Anull%2C%22changeLog%22%3Anull%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%2C%22pendingRepoRenameUrl%22%3Anull%7D"><img src=".github/badge_obtainium.png" alt="Get Claude 4 on Obtainium" height="48"></a> |
@@ -53,7 +53,7 @@ each already configured with the right APK filter and update settings.
 <!-- obtainium-badges:end -->
 
 Obtainium auto-updates all nine as new releases land. The Vantage apps track the
-release date and MicroG-RE tracks its version. The settings you'd otherwise have
+release date and Morphe MicroG tracks its version. The settings you'd otherwise have
 to toggle by hand are baked into the patches, so a fresh install already hides
 Shorts, comments, and community posts, opens on Subscriptions, and has DeArrow
 thumbnails and titles and copy-URL buttons. SponsorBlock, Return YouTube Dislike, and ad
@@ -68,6 +68,24 @@ repo often carries no X APK. Obtainium's fallback-to-older-releases handles that
 and finds the last X build; see [Vantage X](#vantage-x-twitterx) below. Postbox
 works the same way with its own `postbox-v...` releases.
 
+### Moving from MicroG-RE 7
+
+MicroG-RE 8 is a new package (`app.morphe.android.gms`, named Morphe MicroG), so
+it installs next to the old `app.revanced.android.gms` instead of updating it.
+
+1. Install Morphe MicroG 8 before updating any YouTube app, and open it once. It
+   copies the accounts and settings of MicroG-RE 7.
+2. Update Vantage, Vantage Alt and Vantage Music. Same package names, so they
+   update in place.
+3. Vantage M has a new package name (it was `app.vantage.youtube.morphe`), so it
+   installs as a second app. Export its settings in the old one (Settings, Morphe,
+   Miscellaneous, Import / Export), import them in the new one, then uninstall the
+   old one.
+4. Uninstall MicroG-RE 7 once nothing you use needs it.
+
+In Obtainium, remove the old MicroG-RE entry and add Morphe MicroG from its
+badge below or by importing the new config.
+
 ## The four YouTube-family variants
 
 | Variant | App | Package | Label | Patch source |
@@ -75,7 +93,7 @@ works the same way with its own `postbox-v...` releases.
 | Vantage | YouTube | `app.vantage.youtube` | Vantage | anddea fork (Reseam bundle), 24-patch curated set |
 | Vantage Alt | YouTube | `app.vantage.youtube.alt` | Vantage Alt | anddea fork, same 24-patch set as Vantage |
 | Vantage Music | YouTube Music | `app.vantage.youtube.music` | Vantage Music | anddea fork, recommended set, plus the fork's own `Keep playback on activity destroy`, `Play videos Music marks unavailable`, `Seek buttons for long tracks` and `Stream past cut-off downloads` |
-| Vantage M | YouTube | `app.vantage.youtube.morphe` | Vantage M | Morphe official, default set |
+| Vantage M | YouTube | `app.morphe.vantage.youtube` | Vantage M | Morphe official, default set |
 
 Vantage Alt is the same build as Vantage, identical patch set and options, with a
 different name, package, settings label, and icon (amber instead of cyan). The
@@ -472,7 +490,7 @@ Installing:
    install over the mismatch.
 3. After that first manual install, Obtainium tracks and updates the clone like
    any other app in the bundled config (see [Install](#install) above).
-4. No MicroG-RE and no other setup is needed; the clone behaves exactly like a
+4. No MicroG and no other setup is needed; the clone behaves exactly like a
    normal Claude install once it's on the device.
 
 Like Vantage X, Claude clones build on their own cadence (their own workflow,
@@ -570,7 +588,7 @@ different sets and aren't listed here.
 |---|---|
 | Custom branding for YouTube | Applies the Vantage launcher icon and app name. |
 | Settings for YouTube | Adds the in-app settings menu, labeled Vantage. |
-| GmsCore support | Routes the app through MicroG-RE so it runs unrooted. |
+| GmsCore support | Routes the app through Morphe MicroG so it runs unrooted. |
 
 </details>
 
@@ -792,7 +810,7 @@ config/
   assertions/*.txt            non-negotiable names, forbidden names, inert allowlists, expected count (postbox-* for Postbox)
   icon/                       custom icon sets per variant
   settings/                   golden RVX settings (optional reset files)
-obtainium-config.json         one-tap Obtainium onboarding (MicroG-RE + 4 Vantage apps + Postbox + 3 Claude clones)
+obtainium-config.json         one-tap Obtainium onboarding (Morphe MicroG + 4 Vantage apps + Postbox + 3 Claude clones)
 pyproject.toml, uv.lock       Python deps (curl_cffi for the workflows; black + pytest for CI), via uv
 tests/                        pytest: obtainium-config.json matches its generator
 .claude/CLAUDE.md             notes for agents working in this repo (Postbox pipeline, traps)

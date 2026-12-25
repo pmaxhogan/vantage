@@ -56,11 +56,13 @@ def vantage_addl(regex):
 # MicroG-RE: normal semver releases -> standard versionName detection, arch
 # filter OFF, one APK via regex. The regex is anchored to the universal APK
 # (microg-<ver>.apk): the release also carries per-ABI splits, and the 32-bit one
-# breaks stream fetching on a 64-bit phone.
+# breaks stream fetching on a 64-bit phone. Held to 7.x: MicroG-RE 8 is a
+# different package (app.morphe.android.gms) and these builds call
+# app.revanced.android.gms.
 microg_addl = {
     "includePrereleases": False,
     "fallbackToOlderReleases": True,
-    "filterReleaseTitlesByRegEx": "",
+    "filterReleaseTitlesByRegEx": r"^7\.",
     "filterReleaseNotesByRegEx": "",
     "verifyLatestTag": False,
     "sortMethodChoice": "date",
